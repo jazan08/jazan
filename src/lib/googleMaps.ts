@@ -51,3 +51,26 @@ export function googleMapsDirectionsToCoordinates(
 ): string {
   return `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`;
 }
+
+/**
+ * Generates an indicative Google Maps search URL from a pre-scoped query string
+ * when exact verified coordinates / Place ID are not yet available.
+ * Deduplicates consecutive identical comma-separated segments cleanly.
+ */
+export function googleMapsIndicativeSearch(rawQuery: string): string {
+  const segments = rawQuery
+    .split(/[،,]/)
+    .map((s) => s.trim())
+    .filter(Boolean);
+
+  const deduped: string[] = [];
+  for (const seg of segments) {
+    if (deduped[deduped.length - 1] !== seg) {
+      deduped.push(seg);
+    }
+  }
+
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+    deduped.join("، ")
+  )}`;
+}

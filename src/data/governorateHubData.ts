@@ -1,12 +1,26 @@
 import { BilingualText, RegionId } from "@/data/jazanData";
 import { GeoPoint } from "@/lib/geoBoundaries";
+import {
+  SAMTAH_VERIFIED_DATA,
+  SamtahPublicListing,
+  SamtahSource,
+  SamtahVerifiedRecord,
+  getSamtahCategoryLabel,
+  getSamtahFeaturedRecords,
+  getSamtahHistoricalFacts,
+  getSamtahMediaNotice,
+  getSamtahRecordsByCategory,
+  getSamtahSource,
+  getSamtahSourceReportedDistanceNote,
+  resolveSamtahSources,
+} from "@/data/samtahVerifiedData";
 
 /**
  * Unified Data Architecture — JAZAN Governorate Tourism & Services Hub
  * --------------------------------------------------------------------
  * Single reusable template schema for all 17 Jazan governorates.
- * Onboarding any additional governorate requires ONLY adding a data entry
- * to `GOVERNORATE_HUB_PROFILES` — zero component rewriting needed.
+ * Samtah Governorate is populated directly from the verified documentary
+ * dataset (`samtah-verified-data.json`) with zero fabricated operational claims.
  */
 
 export type ServiceCategoryId =
@@ -23,6 +37,17 @@ export type ServiceCategoryId =
   | "pharmacies"
   | "fuel-public-services";
 
+export type HubSectionTarget =
+  | "overview"
+  | "hotels"
+  | "healthcare"
+  | "attractions"
+  | "heritage"
+  | "markets"
+  | "parks"
+  | "events"
+  | "services";
+
 export interface ServiceCategorySpec {
   id: ServiceCategoryId;
   title: BilingualText;
@@ -30,7 +55,7 @@ export interface ServiceCategorySpec {
   /** Arabic search term passed into googleMapsSearch(category, governorate) */
   mapsQueryAr: string;
   /** Target internal section anchor inside the Hub modal */
-  sectionTarget: "overview" | "hotels" | "healthcare" | "attractions" | "heritage" | "events" | "services";
+  sectionTarget: HubSectionTarget;
   accentTone: "gold" | "emerald" | "marine" | "rose";
 }
 
@@ -38,7 +63,7 @@ export const GOVERNORATE_SERVICE_CATEGORIES: ServiceCategorySpec[] = [
   {
     id: "location",
     title: { ar: "موقع المحافظة", en: "Governorate Location" },
-    subtitle: { ar: "الخريطة والاتجاهات الرسمية", en: "Map & directions" },
+    subtitle: { ar: "النطاق الإداري والمراكز التابعة", en: "Scope & administrative centers" },
     mapsQueryAr: "محافظة",
     sectionTarget: "overview",
     accentTone: "gold",
@@ -46,7 +71,7 @@ export const GOVERNORATE_SERVICE_CATEGORIES: ServiceCategorySpec[] = [
   {
     id: "hotels",
     title: { ar: "الفنادق والشقق الفندقية", en: "Hotels & Apartments" },
-    subtitle: { ar: "خيارات الإقامة والإيواء", en: "Lodging & stays" },
+    subtitle: { ar: "الاستعلام عبر وزارة السياحة", en: "Ministry of Tourism inquiry" },
     mapsQueryAr: "فنادق وشقق فندقية",
     sectionTarget: "hotels",
     accentTone: "gold",
@@ -54,7 +79,7 @@ export const GOVERNORATE_SERVICE_CATEGORIES: ServiceCategorySpec[] = [
   {
     id: "hospitals",
     title: { ar: "المستشفيات", en: "Hospitals" },
-    subtitle: { ar: "المستشفيات العامة والخاصة", en: "General & private hospitals" },
+    subtitle: { ar: "مستشفى صامطة العام ودليل الصحة", en: "Hospital & MOH directory" },
     mapsQueryAr: "مستشفيات",
     sectionTarget: "healthcare",
     accentTone: "rose",
@@ -70,7 +95,7 @@ export const GOVERNORATE_SERVICE_CATEGORIES: ServiceCategorySpec[] = [
   {
     id: "tourist-attractions",
     title: { ar: "الأماكن السياحية", en: "Tourist Attractions" },
-    subtitle: { ar: "وجهات وتجارب المحافظة", en: "Local destinations" },
+    subtitle: { ar: "الواجهة البحرية وشاطئ السهي", en: "Waterfront & Red Sea coast" },
     mapsQueryAr: "أماكن سياحية",
     sectionTarget: "attractions",
     accentTone: "emerald",
@@ -78,7 +103,7 @@ export const GOVERNORATE_SERVICE_CATEGORIES: ServiceCategorySpec[] = [
   {
     id: "heritage-sites",
     title: { ar: "الأماكن التراثية والتاريخية", en: "Heritage & History" },
-    subtitle: { ar: "العمارة والموروث الأصيل", en: "Architecture & heritage" },
+    subtitle: { ar: "حصن الشريف وموقع السهي الأثري", en: "Al-Sharif Fort & As-Sahi site" },
     mapsQueryAr: "مواقع تراثية وتاريخية",
     sectionTarget: "heritage",
     accentTone: "gold",
@@ -86,7 +111,7 @@ export const GOVERNORATE_SERVICE_CATEGORIES: ServiceCategorySpec[] = [
   {
     id: "events",
     title: { ar: "الفعاليات والمهرجانات", en: "Events & Festivals" },
-    subtitle: { ar: "البرامج الموسمية والثقافية", en: "Seasonal & cultural calendar" },
+    subtitle: { ar: "الإعلانات الرسمية المؤكدة فقط", en: "Officially announced dates only" },
     mapsQueryAr: "فعاليات ومهرجانات",
     sectionTarget: "events",
     accentTone: "marine",
@@ -94,31 +119,31 @@ export const GOVERNORATE_SERVICE_CATEGORIES: ServiceCategorySpec[] = [
   {
     id: "restaurants",
     title: { ar: "المطاعم والمقاهي", en: "Restaurants & Cafes" },
-    subtitle: { ar: "المطبخ الجازاني والمقاهي", en: "Local cuisine & coffee" },
+    subtitle: { ar: "المطبخ التراثي وبحث الخرائط", en: "Cuisine & indicative map search" },
     mapsQueryAr: "مطاعم ومقاهي",
     sectionTarget: "services",
     accentTone: "gold",
   },
   {
     id: "souqs",
-    title: { ar: "الأسواق الشعبية والتجارية", en: "Traditional & Local Souqs" },
-    subtitle: { ar: "أسواق الفل والتسوق", en: "Jasmine souqs & markets" },
+    title: { ar: "الأسواق الشعبية والتجارية", en: "Traditional & Local Markets" },
+    subtitle: { ar: "سوق الاثنين الشعبي وموروث الفل", en: "Monday Market & jasmine craft" },
     mapsQueryAr: "أسواق شعبية وتجارية",
-    sectionTarget: "services",
+    sectionTarget: "markets",
     accentTone: "emerald",
   },
   {
     id: "parks",
-    title: { ar: "الحدائق والمتنزهات", en: "Parks & Promenades" },
-    subtitle: { ar: "متنزهات العائلات والطبيعة", en: "Family parks & greens" },
+    title: { ar: "الحدائق والمتنزهات", en: "Parks & Walkways" },
+    subtitle: { ar: "الحدائق والمماشي الموثقة الاسم", en: "Documented parks & walkways" },
     mapsQueryAr: "حدائق ومتنزهات",
-    sectionTarget: "services",
+    sectionTarget: "parks",
     accentTone: "emerald",
   },
   {
     id: "pharmacies",
     title: { ar: "الصيدليات", en: "Pharmacies" },
-    subtitle: { ar: "الصيدليات داخل المحافظة", en: "Local pharmacies" },
+    subtitle: { ar: "عبر دليل وزارة الصحة والخرائط", en: "Via MOH directory & Maps" },
     mapsQueryAr: "صيدليات",
     sectionTarget: "services",
     accentTone: "marine",
@@ -145,18 +170,23 @@ export type BoundaryProximity =
 
 export interface VerifiedAttractionItem {
   id: string;
-  kind: "tourist" | "heritage";
+  kind: "tourist" | "heritage" | "market" | "park" | "culture";
   name: BilingualText;
-  /** Only populated with authentic verified photos; null when real site photo is pending */
+  area: BilingualText;
+  /** Only populated with authentic/approved visual; empty when unavailable */
   photos: string[];
+  mediaNotice: BilingualText | null;
   summary: BilingualText;
   category: BilingualText;
   /** Strictly exact verified coordinates ONLY — NEVER approximate! Null if unverified */
   exactCoordinates: GeoPoint | null;
-  mapsSearchQueryAr: string;
+  /** Indicative Maps search query ONLY when record is a routable/searchable place; null for context-only records */
+  mapsSearchQueryAr: string | null;
+  verifiedDirectionsUrl: string | null;
   boundaryProximity: BoundaryProximity;
   /** Populated ONLY when verified route data exists */
   estimatedDuration: BilingualText | null;
+  sourceReportedDistanceNote: BilingualText | null;
   roadCondition: BilingualText | null;
   requires4x4: boolean | null;
   services: BilingualText | null;
@@ -164,8 +194,18 @@ export interface VerifiedAttractionItem {
   entryFee: BilingualText | null;
   visitingHours: BilingualText | null;
   bestSeason: BilingualText | null;
+  historicalFacts: BilingualText | null;
+  scheduleNote: BilingualText | null;
+  currentVisitorAccess: string;
+  currentStatusNote: BilingualText;
+  publicListing: SamtahPublicListing;
   source: BilingualText;
-  lastVerifiedDate: string;
+  sourceLinks: SamtahSource[];
+  /** Documentary source review date — strictly separated from live field verification */
+  documentaryReviewedAt: string;
+  fieldVerifiedAt: string | null;
+  currentOperationsCheckedAt: string | null;
+  featured: boolean;
   verificationStatus: VerificationStatus;
 }
 
@@ -174,15 +214,23 @@ export interface VerifiedFacilityItem {
   facilityType: "hotel" | "hospital" | "health_center" | "restaurant" | "public_service";
   name: BilingualText;
   locationLabel: BilingualText;
+  description: BilingualText;
+  operator: BilingualText | null;
   exactCoordinates: GeoPoint | null;
   officialPhone: string | null;
   workingHours: BilingualText | null;
   /** Strictly explicit — NEVER assumed true for health facilities */
   hasVerified24hEmergency?: boolean | null;
   websiteUrl: string | null;
-  mapsQueryAr: string;
+  mapsQueryAr: string | null;
+  verifiedDirectionsUrl: string | null;
+  publicListing: SamtahPublicListing;
+  currentStatusNote: BilingualText;
   source: BilingualText;
-  lastVerifiedDate: string;
+  sourceLinks: SamtahSource[];
+  documentaryReviewedAt: string;
+  fieldVerifiedAt: string | null;
+  currentOperationsCheckedAt: string | null;
 }
 
 export interface GovernorateHubProfile {
@@ -191,11 +239,23 @@ export interface GovernorateHubProfile {
   shortNameAr: string;
   shortNameEn: string;
   geographicClassification: BilingualText;
+  geographyNote?: BilingualText;
   shortIntro: BilingualText;
+  purposeNote?: BilingualText;
+  administrativeCenters?: Array<{
+    name: BilingualText;
+    classLabel: string;
+    sourceLinks: SamtahSource[];
+  }>;
   /** Official Google Maps destination query scoped to Jazan, Saudi Arabia */
   mapsLocationQueryAr: string;
+  featuredRecordOrder: string[];
+  featuredRecords: VerifiedAttractionItem[];
   touristAttractions: VerifiedAttractionItem[];
   heritageSites: VerifiedAttractionItem[];
+  markets: VerifiedAttractionItem[];
+  parks: VerifiedAttractionItem[];
+  culturalExperiences: VerifiedAttractionItem[];
   hotels: VerifiedFacilityItem[];
   hospitals: VerifiedFacilityItem[];
   healthCenters: VerifiedFacilityItem[];
@@ -203,15 +263,154 @@ export interface GovernorateHubProfile {
   publicServices: VerifiedFacilityItem[];
   traditionalCuisine: BilingualText[];
   aiQuickPrompts: { ar: string[]; en: string[] };
-  officialSources: Array<{ name: BilingualText; url: string }>;
+  officialDirectoryLinks: {
+    mohInteractiveMap?: SamtahSource | null;
+    tourismLicenseInquiry?: SamtahSource | null;
+  };
+  officialSources: SamtahSource[];
+  documentaryReviewedAt: string;
   verificationStatus: VerificationStatus;
-  lastUpdated: string;
 }
+
+function mapSamtahRecordToAttraction(
+  rec: SamtahVerifiedRecord
+): VerifiedAttractionItem {
+  const sources = resolveSamtahSources(rec.sourceIds);
+  const firstSourceLabel =
+    sources.length > 0
+      ? sources.map((s) => `${s.publisher} (${s.publishedAt ?? "دليل مباشر"})`).join(" • ")
+      : "مصادر رسمية ومراجعة مكتبية";
+
+  const kindMap: Record<SamtahVerifiedRecord["category"], VerifiedAttractionItem["kind"]> = {
+    tourism: "tourist",
+    heritage: "heritage",
+    market: "market",
+    park: "park",
+    culture: "culture",
+    hospital: "tourist",
+    health_center: "tourist",
+  };
+
+  const photos =
+    rec.id === "samtah-al-sharif-fort"
+      ? ["/images/governorates/samtah-hero.jpg"]
+      : [];
+
+  return {
+    id: rec.id,
+    kind: kindMap[rec.category],
+    name: { ar: rec.nameAr, en: rec.nameEn },
+    area: { ar: rec.areaAr, en: rec.areaEn },
+    photos,
+    mediaNotice: getSamtahMediaNotice(rec),
+    summary: { ar: rec.descriptionAr, en: rec.descriptionEn },
+    category: getSamtahCategoryLabel(rec.category),
+    exactCoordinates:
+      rec.latitude !== null && rec.longitude !== null
+        ? { lat: rec.latitude, lng: rec.longitude }
+        : null,
+    mapsSearchQueryAr: rec.mapsSearchQuery,
+    verifiedDirectionsUrl: rec.verifiedDirectionsUrl,
+    boundaryProximity: "within_governorate",
+    estimatedDuration: null,
+    sourceReportedDistanceNote: getSamtahSourceReportedDistanceNote(rec),
+    roadCondition: rec.roadAccess
+      ? { ar: rec.roadAccess, en: rec.roadAccess }
+      : null,
+    requires4x4: rec.fourWheelDriveRequired,
+    services: null,
+    wheelchairAccessibility: rec.wheelchairAccess
+      ? { ar: rec.wheelchairAccess, en: rec.wheelchairAccess }
+      : null,
+    entryFee:
+      rec.entryFeeSar !== null
+        ? { ar: `${rec.entryFeeSar} ريال`, en: `${rec.entryFeeSar} SAR` }
+        : null,
+    visitingHours: rec.openingHours
+      ? { ar: rec.openingHours, en: rec.openingHours }
+      : null,
+    bestSeason: null,
+    historicalFacts: getSamtahHistoricalFacts(rec),
+    scheduleNote:
+      rec.scheduleNoteAr && rec.scheduleNoteEn
+        ? { ar: rec.scheduleNoteAr, en: rec.scheduleNoteEn }
+        : null,
+    currentVisitorAccess: rec.currentVisitorAccess,
+    currentStatusNote: {
+      ar: rec.currentStatusNoteAr,
+      en: rec.currentStatusNoteEn,
+    },
+    publicListing: rec.publicListing,
+    source: { ar: firstSourceLabel, en: firstSourceLabel },
+    sourceLinks: sources,
+    documentaryReviewedAt: rec.documentaryReviewedAt,
+    fieldVerifiedAt: rec.fieldVerifiedAt,
+    currentOperationsCheckedAt: rec.currentOperationsCheckedAt,
+    featured: Boolean(rec.featured),
+    verificationStatus:
+      rec.fieldVerifiedAt !== null
+        ? "verified"
+        : rec.publicListing === "named_record_with_current_status_notice"
+        ? "partially_verified"
+        : "pending_field_verification",
+  };
+}
+
+function mapSamtahRecordToFacility(
+  rec: SamtahVerifiedRecord,
+  facilityType: VerifiedFacilityItem["facilityType"]
+): VerifiedFacilityItem {
+  const sources = resolveSamtahSources(rec.sourceIds);
+  const firstSourceLabel =
+    sources.length > 0
+      ? sources.map((s) => `${s.publisher} (${s.publishedAt ?? "دليل مباشر"})`).join(" • ")
+      : "دليل وزارة الصحة";
+
+  return {
+    id: rec.id,
+    facilityType,
+    name: { ar: rec.nameAr, en: rec.nameEn },
+    locationLabel: { ar: rec.areaAr, en: rec.areaEn },
+    description: { ar: rec.descriptionAr, en: rec.descriptionEn },
+    operator: rec.operatorAr
+      ? {
+          ar: rec.operatorAr,
+          en:
+            rec.operatorAr === "تجمع جازان الصحي"
+              ? "Jazan Health Cluster"
+              : rec.operatorAr,
+        }
+      : null,
+    exactCoordinates:
+      rec.latitude !== null && rec.longitude !== null
+        ? { lat: rec.latitude, lng: rec.longitude }
+        : null,
+    officialPhone: null,
+    workingHours: rec.openingHours
+      ? { ar: rec.openingHours, en: rec.openingHours }
+      : null,
+    hasVerified24hEmergency: null,
+    websiteUrl: null,
+    mapsQueryAr: rec.mapsSearchQuery,
+    verifiedDirectionsUrl: rec.verifiedDirectionsUrl,
+    publicListing: rec.publicListing,
+    currentStatusNote: {
+      ar: rec.currentStatusNoteAr,
+      en: rec.currentStatusNoteEn,
+    },
+    source: { ar: firstSourceLabel, en: firstSourceLabel },
+    sourceLinks: sources,
+    documentaryReviewedAt: rec.documentaryReviewedAt,
+    fieldVerifiedAt: rec.fieldVerifiedAt,
+    currentOperationsCheckedAt: rec.currentOperationsCheckedAt,
+  };
+}
+
+const samtahGov = SAMTAH_VERIFIED_DATA.governorate;
 
 /**
  * Phase 1 Pilot Profile: Samtah Governorate (محافظة صامطة)
- * Strictly adheres to zero fabrication — unverified operational records remain
- * empty arrays with transparent verification messaging and scoped Google Maps actions.
+ * 100% backed by `samtah-verified-data.json` with zero fabricated fields.
  */
 export const GOVERNORATE_HUB_PROFILES: Record<string, GovernorateHubProfile> = {
   samtah: {
@@ -220,208 +419,100 @@ export const GOVERNORATE_HUB_PROFILES: Record<string, GovernorateHubProfile> = {
     shortNameAr: "صامطة",
     shortNameEn: "Samtah",
     geographicClassification: {
-      ar: "محافظات تهامة • جنوب منطقة جازان",
-      en: "Tihama Plains • Southern Jazan Region",
+      ar: `${samtahGov.tourismRegionAr} • جنوب منطقة جازان وامتداد على البحر الأحمر`,
+      en: `${samtahGov.tourismRegionEn} • Southern Jazan & Red Sea Coastline`,
+    },
+    geographyNote: {
+      ar: samtahGov.geographyNoteAr,
+      en: samtahGov.geographyNoteEn,
     },
     shortIntro: {
-      ar: "حاضرة ثقافية وعلمية عريقة في جنوب سهول تهامة بمنطقة جازان، تُعرف بأسواق الفل الجازاني المسائية، والعمارة التراثية الأصيلة، والمطبخ الجازاني التقليدي، وقربها من الساحل الجنوبي.",
-      en: "A storied cultural and scholarly hub in southern Tihama, Jazan Region — celebrated for its evening Arabian jasmine markets, traditional architecture, authentic Jazan cuisine, and welcoming heritage.",
+      ar: samtahGov.descriptionAr,
+      en: samtahGov.descriptionEn,
     },
+    purposeNote: {
+      ar: SAMTAH_VERIFIED_DATA.purposeAr,
+      en: "Desk-reviewed documentary dataset for Samtah Governorate; not a live field inspection or real-time operations certificate.",
+    },
+    administrativeCenters: samtahGov.administrativeCenters.map((c) => ({
+      name: { ar: `مركز ${c.nameAr}`, en: `${c.nameEn} Center` },
+      classLabel: c.class,
+      sourceLinks: resolveSamtahSources(c.sourceIds),
+    })),
     mapsLocationQueryAr: "محافظة صامطة، منطقة جازان، السعودية",
-
-    touristAttractions: [
-      {
-        id: "samtah-jasmine-markets",
-        kind: "tourist",
-        name: {
-          ar: "أسواق الفل الجازاني المسائية بصامطة",
-          en: "Samtah Evening Arabian Jasmine (Full) Markets",
-        },
-        photos: [],
-        summary: {
-          ar: "تجربة ثقافية وحسية فريدة تنشط في المساء، حيث تُعرض عقود وكباش الفل الجازاني الأبيض المنسوج يدوياً إلى جانب النباتات العطرية التقليدية.",
-          en: "A vibrant cultural and sensory evening gathering where hand-threaded white Arabian jasmine (Full) garlands and fragrant regional botanicals are sold by local artisans.",
-        },
-        category: { ar: "تجربة ثقافية وتراث حي", en: "Living Culture & Botanical Craft" },
-        exactCoordinates: null,
-        mapsSearchQueryAr: "سوق الفل صامطة",
-        boundaryProximity: "within_governorate",
-        estimatedDuration: null,
-        roadCondition: {
-          ar: "طرق حضرية معبدة وممهدة داخل مدينة صامطة",
-          en: "Paved urban avenues inside Samtah city",
-        },
-        requires4x4: false,
-        services: null,
-        wheelchairAccessibility: null,
-        entryFee: { ar: "الدخول مفتوح (سوق عام)", en: "Open public market (no entry fee)" },
-        visitingHours: null,
-        bestSeason: {
-          ar: "أكتوبر – أبريل (خاصة ساعات المساء)",
-          en: "October – April (especially evening hours)",
-        },
-        source: {
-          ar: "التعريف الثقافي العام لمحافظة صامطة — بانتظار التوثيق الميداني للموقع والإحداثيات الدقيقة",
-          en: "General Samtah cultural documentation — pending exact site coordinates & hours verification",
-        },
-        lastVerifiedDate: "2026-12-08",
-        verificationStatus: "partially_verified",
-      },
-      {
-        id: "samtah-parks-corridor",
-        kind: "tourist",
-        name: {
-          ar: "الحدائق العامة ومتنزهات العائلات بصامطة",
-          en: "Samtah Municipal Parks & Family Promenades",
-        },
-        photos: [],
-        summary: {
-          ar: "مساحات خضراء ومماشٍ عائلية داخل النطاق الحضري لمحافظة صامطة تناسب التنزه المسائي في الأجواء المعتدلة.",
-          en: "Green municipal parks and family walking areas within Samtah suited for pleasant evening strolls during mild winter months.",
-        },
-        category: { ar: "تنزه عائلي", en: "Family Leisure & Parks" },
-        exactCoordinates: null,
-        mapsSearchQueryAr: "حدائق ومتنزهات صامطة",
-        boundaryProximity: "within_governorate",
-        estimatedDuration: null,
-        roadCondition: {
-          ar: "طرق حضرية معبدة مناسبة لجميع المركبات",
-          en: "Paved urban streets accessible to standard sedans",
-        },
-        requires4x4: false,
-        services: null,
-        wheelchairAccessibility: null,
-        entryFee: { ar: "مجاني (حدائق عامة)", en: "Free public parks" },
-        visitingHours: null,
-        bestSeason: { ar: "نوفمبر – مارس", en: "November – March" },
-        source: {
-          ar: "بلدية محافظة صامطة — بانتظار استكمال قائمة الحدائق الموثقة بالإحداثيات",
-          en: "Samtah Municipality — awaiting full verified park coordinate directory",
-        },
-        lastVerifiedDate: "2026-12-08",
-        verificationStatus: "partially_verified",
-      },
-    ],
-
-    heritageSites: [
-      {
-        id: "samtah-traditional-architecture",
-        kind: "heritage",
-        name: {
-          ar: "المباني التراثية والإرث العمراني في محافظة صامطة",
-          en: "Traditional Masonry & Architectural Heritage of Samtah",
-        },
-        photos: ["/images/governorates/samtah-hero.jpg"],
-        summary: {
-          ar: "تحتضن صامطة شواهد عمرانية تقليدية مبنية بالطوب المحروق والحجر والطين المحلي، تعكس تاريخ الاستقرار العمراني والحركة العلمية والثقافية في جنوب تهامة. (لا يُنسب المبنى المصوّر إلى معلم محدد قبل استكمال توثيق اسمه وموقعه رسمياً).",
-          en: "Samtah preserves historic brick, stone, and earthen architectural landmarks reflecting centuries of cultural and scholarly heritage in southern Tihama. (The photographed structure is intentionally left unnamed pending official heritage registry verification).",
-        },
-        category: { ar: "تراث عمراني وتاريخي", en: "Architectural & Historical Heritage" },
-        exactCoordinates: null,
-        mapsSearchQueryAr: "مواقع تراثية وتاريخية صامطة",
-        boundaryProximity: "within_governorate",
-        estimatedDuration: null,
-        roadCondition: null,
-        requires4x4: null,
-        services: null,
-        wheelchairAccessibility: null,
-        entryFee: null,
-        visitingHours: null,
-        bestSeason: { ar: "نوفمبر – مارس", en: "November – March" },
-        source: {
-          ar: "أرشيف الصور المعتمدة — بانتظار التوثيق الرسمي لهوية المبنى وإحداثياته من هيئة التراث",
-          en: "Approved photograph archive — awaiting official Heritage Commission naming & exact coordinates",
-        },
-        lastVerifiedDate: "2026-12-08",
-        verificationStatus: "pending_field_verification",
-      },
-      {
-        id: "samtah-scholarly-cultural-legacy",
-        kind: "heritage",
-        name: {
-          ar: "الإرث العلمي والثقافي والأسواق التراثية بصامطة",
-          en: "Scholarly Legacy & Traditional Souq Heritage of Samtah",
-        },
-        photos: [],
-        summary: {
-          ar: "اشتهرت محافظة صامطة تاريخياً بحركتها العلمية والأدبية ومجالسها الثقافية وحرفها اليدوية التهامية الأصيلة من فخار وسعف ونباتات عطرية.",
-          en: "Historically renowned across Jazan for its scholarly schools, literary circles, and authentic Tihama craftsmanship in pottery, palm weaving, and botanicals.",
-        },
-        category: { ar: "تراث ثقافي وحرفي", en: "Cultural & Artisan Heritage" },
-        exactCoordinates: null,
-        mapsSearchQueryAr: "سوق صامطة الشعبي",
-        boundaryProximity: "within_governorate",
-        estimatedDuration: null,
-        roadCondition: {
-          ar: "طرق معبدة داخل مركز محافظة صامطة",
-          en: "Paved roads inside central Samtah",
-        },
-        requires4x4: false,
-        services: null,
-        wheelchairAccessibility: null,
-        entryFee: null,
-        visitingHours: null,
-        bestSeason: { ar: "أكتوبر – أبريل", en: "October – April" },
-        source: {
-          ar: "التوثيق الثقافي العام لمنطقة جازان — بانتظار إدراج المواقع المحددة وساعاتها",
-          en: "General Jazan cultural documentation — awaiting specific verified venue listings",
-        },
-        lastVerifiedDate: "2026-12-08",
-        verificationStatus: "partially_verified",
-      },
-    ],
-
-    // Strictly empty until verified listings from Ministry of Tourism / Ministry of Health are ingested
+    featuredRecordOrder: samtahGov.featuredRecordOrder,
+    featuredRecords: getSamtahFeaturedRecords().map(mapSamtahRecordToAttraction),
+    touristAttractions: getSamtahRecordsByCategory("tourism").map(
+      mapSamtahRecordToAttraction
+    ),
+    heritageSites: getSamtahRecordsByCategory("heritage").map(
+      mapSamtahRecordToAttraction
+    ),
+    markets: getSamtahRecordsByCategory("market").map(
+      mapSamtahRecordToAttraction
+    ),
+    parks: getSamtahRecordsByCategory("park").map(mapSamtahRecordToAttraction),
+    culturalExperiences: getSamtahRecordsByCategory("culture").map(
+      mapSamtahRecordToAttraction
+    ),
+    // Strictly empty until licensed records from Ministry of Tourism (S23) are verified
     hotels: [],
-    hospitals: [],
-    healthCenters: [],
+    hospitals: getSamtahRecordsByCategory("hospital").map((r) =>
+      mapSamtahRecordToFacility(r, "hospital")
+    ),
+    healthCenters: getSamtahRecordsByCategory("health_center").map((r) =>
+      mapSamtahRecordToFacility(r, "health_center")
+    ),
     restaurants: [],
     publicServices: [],
 
     traditionalCuisine: [
-      { ar: "المغش الجازاني (اللحم والخضار في إناء الحجر البركاني)", en: "Al-Maghash (slow-cooked meat & vegetables in carved stone pot)" },
-      { ar: "المرسة (الخبز المفروم مع الموز والعسل والسمن البلدي)", en: "Al-Marsa (traditional flatbread blended with banana, ghee & local honey)" },
-      { ar: "الحيسية والخمير الجازاني (خبز الذرة التقليدي)", en: "Al-Haisiyah & Khameer (traditional sorghum flatbread)" },
-      { ar: "السمك الميفا (السمك الطازج المشوي في التنور التقليدي)", en: "Mifa Fish (fresh Red Sea fish baked in traditional clay oven)" },
+      {
+        ar: "المغش الجازاني (اللحم والخضار في إناء الحجر البركاني)",
+        en: "Al-Maghash (slow-cooked meat & vegetables in carved stone pot)",
+      },
+      {
+        ar: "المرسة (الخبز المفروم مع الموز والعسل والسمن البلدي)",
+        en: "Al-Marsa (traditional flatbread blended with banana, ghee & local honey)",
+      },
+      {
+        ar: "الحيسية والخمير الجازاني (خبز الذرة التقليدي)",
+        en: "Al-Haisiyah & Khameer (traditional sorghum flatbread)",
+      },
+      {
+        ar: "السمك الميفا (السمك الطازج المشوي في التنور التقليدي)",
+        en: "Mifa Fish (fresh Red Sea fish baked in traditional clay oven)",
+      },
     ],
 
     aiQuickPrompts: {
       ar: [
-        "ما أهم المعالم السياحية؟",
-        "أين أقرب فندق؟",
-        "أين أقرب مركز صحي؟",
-        "ماذا أزور اليوم؟",
-        "ما أشهر الأكلات الشعبية؟",
-        "هل توجد فعاليات حالياً؟",
-        "اقترح لي رحلة عائلية داخل المحافظة",
+        "أخبرني عن حصن الشريف الأثري بصامطة",
+        "ما أهم المعالم السياحية والتراثية في صامطة؟",
+        "متى يعمل سوق الاثنين الشعبي وأين يباع الفل؟",
+        "ما المستشفيات والمراكز الصحية الموثقة في صامطة؟",
+        "أين أجد فنادق مرخصة في صامطة؟",
+        "ما الحدائق والواجهات البحرية في صامطة؟",
+        "هل توجد فعاليات معلنة حالياً في صامطة؟",
       ],
       en: [
-        "What are the top attractions in Samtah?",
-        "Where is the nearest hotel?",
-        "Where is the nearest health center?",
-        "What can I visit today?",
-        "What are the signature local dishes?",
-        "Are there any active events right now?",
-        "Suggest a family trip inside Samtah",
+        "Tell me about Al-Sharif Historic Fort in Samtah",
+        "What are the documented attractions & heritage sites in Samtah?",
+        "Tell me about Samtah Monday Market and Jazani jasmine",
+        "What hospitals and health centers are documented in Samtah?",
+        "Where can I find licensed hotels in Samtah?",
+        "What waterfronts and parks are documented in Samtah?",
+        "Are there any officially announced events in Samtah right now?",
       ],
     },
 
-    officialSources: [
-      {
-        name: { ar: "روح السعودية (Visit Saudi)", en: "Visit Saudi" },
-        url: "https://www.visitsaudi.com/ar/see-do/destinations/jazan",
-      },
-      {
-        name: { ar: "إمارة منطقة جازان", en: "Emirate of Jazan Region" },
-        url: "https://www.jazan.gov.sa",
-      },
-      {
-        name: { ar: "أمانة منطقة جازان", en: "Jazan Region Municipality" },
-        url: "https://www.jazan.sa",
-      },
-    ],
+    officialDirectoryLinks: {
+      mohInteractiveMap: getSamtahSource("S22"),
+      tourismLicenseInquiry: getSamtahSource("S23"),
+    },
+    officialSources: resolveSamtahSources(samtahGov.sources),
+    documentaryReviewedAt: SAMTAH_VERIFIED_DATA.documentaryReviewedAt,
     verificationStatus: "partially_verified",
-    lastUpdated: "2026-12-08",
   },
 };
 

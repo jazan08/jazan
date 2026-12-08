@@ -25,6 +25,11 @@ import {
   REGIONS,
   RegionId,
 } from "@/data/jazanData";
+import {
+  SAMTAH_AL_SHARIF_FORT,
+  getSamtahCategoryLabel,
+  getSamtahHistoricalFacts,
+} from "@/data/samtahVerifiedData";
 import { JAZAN_DESIGN_SYSTEM } from "@/design-system/jazanDesignSystem";
 import { AmbientParticles } from "@/components/AmbientParticles";
 import { HeritageCharacterCard } from "@/components/HeritageCharacterCard";
@@ -36,7 +41,7 @@ interface OfficialJazanHomeProps {
   locale: Locale;
   reducedMotion: boolean;
   selectedGovernorateId: string | null;
-  onSelectGovernorate: (gov: Governorate) => void;
+  onSelectGovernorate: (gov: Governorate, focusRecordId?: string) => void;
   onOpenAi: () => void;
 }
 
@@ -135,10 +140,17 @@ export function OfficialJazanHome({
     { id: "atlas-room", label: locale === "ar" ? "الخريطة" : "Map" },
   ];
 
-  // Featured signature attractions spanning all four regions for the dedicated Attractions anchor
+  // Featured signature attractions spanning all four regions for the dedicated Attractions anchor.
+  // Al-Sharif Historic Fort (Samtah) reuses the exact canonical record (`samtah-al-sharif-fort`)
+  // and links directly to Samtah Governorate's Hub without creating a duplicate record.
+  const samtahGov = GOVERNORATES.find((g) => g.id === "samtah")!;
+  const alSharifCategory = getSamtahCategoryLabel(SAMTAH_AL_SHARIF_FORT.category);
+  const alSharifHistory = getSamtahHistoricalFacts(SAMTAH_AL_SHARIF_FORT);
+
   const signatureAttractions = [
     GOVERNORATES.find((g) => g.id === "fayfa")!,
     GOVERNORATES.find((g) => g.id === "al-rayth")!,
+    samtahGov,
     GOVERNORATES.find((g) => g.id === "abu-arish")!,
     GOVERNORATES.find((g) => g.id === "jizan")!,
     GOVERNORATES.find((g) => g.id === "farasan-islands")!,
@@ -600,44 +612,108 @@ export function OfficialJazanHome({
           <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
             {signatureAttractions.map((gov) => {
               const region = REGIONS.find((r) => r.id === gov.regionId)!;
+              const isAlSharifFortCard = gov.id === "samtah";
               const attr = gov.attractions[0];
+              const cardId = isAlSharifFortCard
+                ? SAMTAH_AL_SHARIF_FORT.id
+                : attr.id;
+              const cardTitle = isAlSharifFortCard
+                ? locale === "ar"
+                  ? SAMTAH_AL_SHARIF_FORT.nameAr
+                  : SAMTAH_AL_SHARIF_FORT.nameEn
+                : attr.name[locale];
+              const cardCategory = isAlSharifFortCard
+                ? alSharifCategory[locale]
+                : attr.category[locale];
+              const cardSummary = isAlSharifFortCard
+                ? locale === "ar"
+                  ? SAMTAH_AL_SHARIF_FORT.descriptionAr
+                  : SAMTAH_AL_SHARIF_FORT.descriptionEn
+                : attr.summary[locale];
+              const cardImage = isAlSharifFortCard
+                ? "/images/governorates/samtah-hero.jpg"
+                : region.heroImage;
+              const cardImageAlt = isAlSharifFortCard
+                ? locale === "ar"
+                  ? "صورة فنية توضيحية معالجة مستلهمة من واجهة حصن الشريف الأثري بصامطة"
+                  : "Artistically edited illustrative visual inspired by Al-Sharif Historic Fort in Samtah"
+                : attr.name[locale];
+
               return (
                 <button
-                  key={gov.id}
+                  key={cardId}
+                  data-record-id={cardId}
                   type="button"
-                  onClick={() => onSelectGovernorate(gov)}
+                  onClick={() =>
+                    onSelectGovernorate(
+                      gov,
+                      isAlSharifFortCard ? SAMTAH_AL_SHARIF_FORT.id : undefined
+                    )
+                  }
                   className="group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-white/12 bg-[#0A1713]/85 text-start transition duration-500 hover:-translate-y-1 hover:border-[#E5B869]/65 hover:shadow-[0_18px_48px_rgba(0,0,0,0.5)]"
                 >
                   <div className="relative h-44 w-full overflow-hidden">
                     <img
-                      src={region.heroImage}
-                      alt={attr.name[locale]}
+                      src={cardImage}
+                      alt={cardImageAlt}
                       loading="lazy"
                       className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+                      style={
+                        isAlSharifFortCard
+                          ? { objectPosition: "50% 42%" }
+                          : undefined
+                      }
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-[#0A1713] via-[#0A1713]/30 to-transparent" />
                     <span className="absolute start-3 top-3 inline-flex items-center gap-1 rounded-full border border-[#E5B869]/40 bg-black/55 px-2.5 py-0.5 text-[10px] font-semibold text-[#F5D9A6] backdrop-blur-md">
                       <ShieldCheck className="h-3 w-3 text-emerald-300" />
                       <span>{gov.name[locale].split(" (")[0]}</span>
                     </span>
+                    {isAlSharifFortCard && (
+                      <span className="absolute end-3 top-3 rounded-full border border-amber-300/40 bg-black/65 px-2 py-0.5 text-[10px] font-medium text-amber-200 backdrop-blur-md">
+                        {locale === "ar"
+                          ? "صورة فنية توضيحية"
+                          : "Artistic illustration"}
+                      </span>
+                    )}
                   </div>
 
                   <div className="flex flex-1 flex-col justify-between p-5">
                     <div>
-                      <span className="text-[11px] font-semibold text-[#12A4B5]">
-                        {attr.category[locale]}
-                      </span>
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="text-[11px] font-semibold text-[#12A4B5]">
+                          {cardCategory}
+                        </span>
+                        {isAlSharifFortCard && alSharifHistory && (
+                          <span className="rounded-full bg-[#E5B869]/12 px-2 py-0.5 text-[10px] font-semibold text-[#F5D9A6]">
+                            {locale === "ar" ? "١٢٤٩هـ / ١٨٣٤م" : "1249 AH / 1834 CE"}
+                          </span>
+                        )}
+                      </div>
                       <h3 className="mt-1 font-arabicDisplay text-lg font-bold text-[#F8F4EC] group-hover:text-[#F5D9A6]">
-                        {attr.name[locale]}
+                        {cardTitle}
                       </h3>
                       <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-[#F8F4EC]/72">
-                        {attr.summary[locale]}
+                        {cardSummary}
                       </p>
+                      {isAlSharifFortCard && (
+                        <p className="mt-2 text-[11px] text-amber-200/85">
+                          {locale === "ar"
+                            ? "معلم أثري موثق • إتاحة الزيارة غير مؤكدة رسمياً"
+                            : "Documented heritage landmark • Visitor access unverified"}
+                        </p>
+                      )}
                     </div>
 
                     <div className="mt-4 flex items-center justify-between border-t border-white/10 pt-3 text-xs font-semibold text-[#E5B869]">
                       <span>
-                        {locale === "ar" ? "عرض التفاصيل والطرق" : "View Details & Roads"}
+                        {isAlSharifFortCard
+                          ? locale === "ar"
+                            ? "فتح سجل الحصن في دليل صامطة"
+                            : "Open Fort Record in Samtah Guide"
+                          : locale === "ar"
+                          ? "عرض التفاصيل والطرق"
+                          : "View Details & Roads"}
                       </span>
                       <ArrowIcon className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
                     </div>

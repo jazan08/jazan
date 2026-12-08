@@ -14,8 +14,19 @@ export function JazanExperience() {
   const [reducedMotion, setReducedMotion] = useState<boolean>(false);
   const [selectedGovernorate, setSelectedGovernorate] =
     useState<Governorate | null>(null);
+  const [focusRecordId, setFocusRecordId] = useState<string | null>(null);
   const [aiOpen, setAiOpen] = useState<boolean>(false);
   const [externalAiPrompt, setExternalAiPrompt] = useState<string | null>(null);
+
+  const handleSelectGovernorate = (gov: Governorate, recordId?: string) => {
+    setSelectedGovernorate(gov);
+    setFocusRecordId(recordId ?? null);
+  };
+
+  const handleCloseGovernorate = () => {
+    setSelectedGovernorate(null);
+    setFocusRecordId(null);
+  };
 
   // Automatically respect OS prefers-reduced-motion preference
   useEffect(() => {
@@ -71,7 +82,7 @@ export function JazanExperience() {
           locale={locale}
           reducedMotion={reducedMotion}
           selectedGovernorateId={selectedGovernorate?.id ?? null}
-          onSelectGovernorate={(gov) => setSelectedGovernorate(gov)}
+          onSelectGovernorate={handleSelectGovernorate}
           onOpenAi={() => setAiOpen(true)}
         />
       </main>
@@ -125,9 +136,10 @@ export function JazanExperience() {
       {useHubExperience ? (
         <GovernorateHubModal
           governorate={selectedGovernorate}
+          focusRecordId={focusRecordId}
           locale={locale}
           reducedMotion={reducedMotion}
-          onClose={() => setSelectedGovernorate(null)}
+          onClose={handleCloseGovernorate}
           onAskAi={handleAskAi}
         />
       ) : (
@@ -135,7 +147,7 @@ export function JazanExperience() {
         <GovernorateDrawer
           governorate={selectedGovernorate}
           locale={locale}
-          onClose={() => setSelectedGovernorate(null)}
+          onClose={handleCloseGovernorate}
           onAskAi={handleAskAi}
         />
       )}
@@ -147,7 +159,7 @@ export function JazanExperience() {
         onOpenChange={setAiOpen}
         externalPrompt={externalAiPrompt}
         onConsumeExternalPrompt={() => setExternalAiPrompt(null)}
-        onSelectGovernorate={(gov) => setSelectedGovernorate(gov)}
+        onSelectGovernorate={handleSelectGovernorate}
         activeGovernorateContext={selectedGovernorate}
         hideLauncher={selectedGovernorate !== null}
       />

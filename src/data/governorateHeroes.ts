@@ -25,25 +25,31 @@ export interface GovernorateHeroConfig {
   heroImagePosition: string;
   /** Attribution & verification metadata */
   heroImageSource: BilingualText;
+  /** Optional editorial notice when the hero uses an artistically edited illustration */
+  illustrationNotice?: BilingualText;
   /** Marks whether this governorate has its own dedicated custom photograph */
   isDedicatedHero: boolean;
 }
 
 export const GOVERNORATE_HERO_IMAGES: Record<string, GovernorateHeroConfig> = {
-  // === PILOT GOVERNORATE: SAMTAH (Dedicated untouched heritage & jasmine rain photo) ===
+  // === PILOT GOVERNORATE: SAMTAH (Artistically edited rain illustration of Al-Sharif Fort facade & jasmine) ===
   samtah: {
     governorateId: "samtah",
     heroImageDesktop: "/images/governorates/samtah-hero.jpg",
     heroImageMobile: "/images/governorates/samtah-hero.jpg",
     originalAssetPath: "/images/governorates/originals/samtah-hero.jpg",
     heroImageAlt: {
-      ar: "مبنى تراثي تاريخي وأزهار الفل الجازاني في محافظة صامطة وسط أجواء ماطرة",
-      en: "Historic heritage masonry structure framed by white Arabian jasmine blossoms in Samtah Governorate under rainy skies",
+      ar: "صورة فنية معالجة مستلهمة من واجهة حصن الشريف الأثري وأزهار الفل في محافظة صامطة وسط أجواء ماطرة — صورة توضيحية وليست توثيقاً لحالة المبنى الراهنة",
+      en: "Artistically edited illustration inspired by Al-Sharif Historic Fort's facade and white jasmine blossoms in Samtah Governorate under rain — illustrative visual, not documentary proof of current site condition",
     },
     heroImagePosition: "50% 48%",
     heroImageSource: {
-      ar: "صورة معتمدة لمحافظة صامطة — بانتظار التوثيق الرسمي لاسم وموقع المبنى التراثي",
-      en: "Approved Samtah Governorate hero photograph — official heritage structure name & coordinates pending documentation",
+      ar: "صورة فنية توضيحية معالجة وفرها صاحب المشروع — لا تُعد دليلًا على وجود نباتات الفل بالموقع أو الحالة الإنشائية الراهنة لحصن الشريف",
+      en: "Artistically edited illustrative image provided by the project owner — not documentary evidence of jasmine plants on site or Al-Sharif Fort's current condition",
+    },
+    illustrationNotice: {
+      ar: "صورة فنية توضيحية معالجة مستلهمة من واجهة حصن الشريف والفل الجازاني — لا تُعد دليلًا على الحالة الإنشائية الراهنة أو وجود الفل في الموقع.",
+      en: "Artistically edited illustration inspired by Al-Sharif Fort & Jazani jasmine — not documentary evidence of current structural condition or on-site flora.",
     },
     isDedicatedHero: true,
   },

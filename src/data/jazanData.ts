@@ -784,43 +784,58 @@ export const GOVERNORATES: Governorate[] = [
     id: "samtah",
     regionId: "tihama",
     name: { ar: "صامطة", en: "Samtah" },
-    tagline: { ar: "منارة الثقافة وأسواق الفل الجازاني", en: "Beacon of Culture & Fragrant Jasmine Markets" },
-    description: {
-      ar: "حاضرة ثقافية وتعليمية عريقة في جنوب تهامة، تشتهر بأسواق الفل النابضة بالحياة والزي التراثي والأطباق الجازانية الأصيلة وقربها من سواحل الموسم.",
-      en: "A storied cultural and scholarly center in southern Tihama, celebrated for lively evening jasmine markets, traditional culinary arts, and proximity to the southern coast.",
+    tagline: {
+      ar: "حصن الشريف، عطر الفل، وساحل السهي",
+      en: "Al-Sharif Fort, fragrant jasmine and the As-Sahi coast",
     },
-    elevationLabel: { ar: "سهل تهامة (~٦٥ م)", en: "Tihama Plain (~65 m)" },
-    signatureElement: { ar: "أسواق الفل • التراث الثقافي • المطبخ الجازاني", en: "Jasmine Markets • Literary Legacy • Cuisine" },
+    description: {
+      ar: "تقع محافظة صامطة في جنوب منطقة جازان، وتجمع سهول تهامة وامتدادًا ساحليًا على البحر الأحمر. يتبعها إداريًا مركزا القفل والسهي. وتتميز بتراثها العلمي والعمراني، وحصن الشريف، وسوق الاثنين الشعبي، وموقع السهي الأثري وواجهته البحرية، إلى جانب حضور الفل الجازاني في ثقافتها وأسواقها.",
+      en: "Located in southern Jazan Province, Samtah Governorate combines the Tihama plains with a Red Sea coastline. Its administrative centers include Al-Qufl and As-Sahi. It is distinguished by its educational and architectural heritage, Al-Sharif Fort, the Monday traditional market, the As-Sahi archaeological site and waterfront, and Jazani jasmine culture.",
+    },
+    elevationLabel: {
+      ar: "سهول تهامة وامتداد ساحلي على البحر الأحمر",
+      en: "Tihama Plains & Red Sea Coastline",
+    },
+    signatureElement: {
+      ar: "حصن الشريف • ساحل السهي • سوق الاثنين • الفل الجازاني",
+      en: "Al-Sharif Fort • As-Sahi Coast • Monday Market • Jazani Jasmine",
+    },
     mapX: 342,
     mapY: 408,
     attractions: [
       {
-        id: "samtah-jasmine-culture",
-        name: { ar: "أسواق الفل التراثية ومركز صامطة الثقافي", en: "Samtah Jasmine Souqs & Cultural Heritage" },
-        summary: {
-          ar: "تجمعات مسائية عطرية لبيع عقود الفل الجازاني (الكباش والعقود) إلى جانب المأكولات الشعبية مثل المغش والمرسة والحيسية.",
-          en: "Aromatic evening gatherings showcasing handwoven jasmine garlands alongside authentic Jazan gastronomy such as Maghash and Marsa.",
+        id: "samtah-al-sharif-fort",
+        name: {
+          ar: "حصن الشريف الأثري (حصن صامطة)",
+          en: "Al-Sharif Historic Fort (Samtah Fort)",
         },
-        category: { ar: "ثقافة ومطبخ وتراث", en: "Culture & Gastronomy" },
-        coordinatesLabel: "16.60° N, 42.94° E (Approx.)",
-        locationStatus: "verified_general",
+        summary: {
+          ar: "حصن تاريخي شُيّد عام 1249هـ (1834م) في عهد حاكم صامطة الشريف محمد بن أبي طالب آل خيرات، وجُدد بناؤه عام 1333هـ. تكوّن في الأصل من طابقين من الآجر بأسقف خشبية، وهو من شواهد العمارة التهامية.",
+          en: "A historic fort built in 1249 AH (1834 CE) under Samtah’s ruler Sharif Muhammad ibn Abi Talib Al Khayrat and renewed in 1333 AH. It originally had two storeys of fired brick with wooden roofing and represents Tihama’s architectural heritage.",
+        },
+        category: { ar: "تراث وآثار", en: "Heritage & Archaeology" },
+        coordinatesLabel: "",
+        locationStatus: "placeholder_details",
         verifiedLocation: {
-          ar: "محافظة صامطة، جنوب منطقة جازان.",
-          en: "Samtah Governorate, southern Jazan Region.",
+          ar: "جنوب غربي مدينة صامطة، محافظة صامطة، منطقة جازان (نطاق عام موثق دون إحداثيات دقيقة مؤكدة).",
+          en: "Southwest of Samtah city, Samtah Governorate, Jazan Region (general area documented; exact coordinates unverified).",
         },
         services: {
-          ar: "أسواق نشطة ومطاعم تقليدية ومرافق حضرية متكاملة. [بيانات قيد التحقق — تأكد من مواقع المتاحف الخاصة ومواعيدها]",
-          en: "Vibrant local markets, traditional restaurants, and full town services. [PLACEHOLDER — Confirm private heritage museum hours]",
+          ar: "غير متاح — بانتظار التحقق الميداني والتشغيلي.",
+          en: "Not available — pending field and operational verification.",
         },
         accessibility: {
-          ar: "شوارع وساحات سهلية منبسطة وميسرة عموماً. [بيانات قيد التحقق]",
-          en: "Level urban plazas and accessible main avenues. [PLACEHOLDER — Confirm individual venue facilities]",
+          ar: "غير متاح — إتاحة الزيارة غير مؤكدة؛ لا يُنصح بدخول المبنى أو تجاوز السياج حتى التأكيد الرسمي.",
+          en: "Not available — visitor access is restricted or unverified; do not enter or cross barriers until officially confirmed.",
         },
         roadInfo: {
-          ar: "طريق سريع معبد يربط صامطة بجيزان وأحد المسارحة بسلاسة. [بيانات قيد التحقق]",
-          en: "Paved dual-carriageway connecting smoothly to Jizan and Ahad Al-Masarihah. [PLACEHOLDER]",
+          ar: "غير متاح — بانتظار التحقق الميداني.",
+          en: "Not available — pending field verification.",
         },
-        bestSeason: { ar: "نوفمبر – أبريل", en: "November – April" },
+        bestSeason: {
+          ar: "غير متاح — بانتظار تأكيد إتاحة الزيارة رسمياً.",
+          en: "Not available — pending official confirmation of public visitor access.",
+        },
       },
     ],
   },
