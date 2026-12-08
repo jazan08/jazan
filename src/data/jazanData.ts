@@ -171,8 +171,8 @@ export const HERITAGE_CHARACTERS: HeritageCharacter[] = [
     name: { ar: "سلمان — فتى الجبال", en: "Salman — Mountain Boy" },
     role: { ar: "راوي مدرجات البن الخولاني", en: "Keeper of the Coffee Terraces" },
     attireNotes: {
-      ar: "إزار جازاني منسوج تقليدي، قميص أبيض مطرز، وعصابة الريحان والكادي العطرية",
-      en: "Traditional woven Jazan izaar, embroidered highland tunic, and aromatic basil-and-kadi herb crown (isabah)",
+      ar: "المصنف الجبلي الأسود المخطط بالأبيض وحاشية حمراء، القميص والوشاح الأسود، الحزام الجلدي المرصّع بالفضة والجنبية الجبلية، وعصابة الأعشاب العطرية والأزهار",
+      en: "Traditional black-and-white striped Al-Musannaf izaar with crimson hem, matte black shirt & scarf, silver-studded leather belt with Janbiya, and aromatic highland herb-and-floral crown (isabah)",
     },
     greeting: {
       ar: "أهلاً بكم فوق السحاب! هل استنشقتم عبق البن الخولاني مع ضباب الفجر؟",
@@ -182,7 +182,7 @@ export const HERITAGE_CHARACTERS: HeritageCharacter[] = [
       ar: "ينطلق سلمان كل صباح بين مدرجات فيفاء والداير ليتفقد أشجار البن الخولاني التي توارثتها الأجيال، مرشداً الزوار إلى أسرار الحصون الحجرية ومواسم الحصاد.",
       en: "Each dawn, Salman walks the terraced stone ridges of Fayfa and Al-Dayer, tending ancestral Khawlani coffee trees and guiding travelers through misty stone watchtowers.",
     },
-    image: "/images/char-mountain-boy.jpg",
+    image: "/images/char-mountain-boy.jpg?v=3",
     interactiveFact: {
       ar: "يُزرع البن الخولاني السعودي في جبال جازان منذ مئات السنين وقد أُدرجت معارفه وممارساته في قائمة اليونسكو للتراث الثقافي غير المادي.",
       en: "Saudi Khawlani coffee cultivation in the southern highlands carries centuries of craftsmanship recognized on UNESCO's Intangible Cultural Heritage list.",
@@ -194,8 +194,8 @@ export const HERITAGE_CHARACTERS: HeritageCharacter[] = [
     name: { ar: "جود — فتاة تهامة", en: "Joud — Tihama Girl" },
     role: { ar: "حارسة عقود الفل الجازاني", en: "Artisan of Arabian Jasmine Garlands" },
     attireNotes: {
-      ar: "ثوب جازاني تراثي مطرز بالخيوط الذهبية ومزين بعقود الفل الجازاني الأبيض العطر",
-      en: "Embroidered traditional Jazan dress adorned with freshly woven strands of fragrant white Arabian jasmine (Full)",
+      ar: "الثوب التهامي المخملي الكحلي المطرز بالذهبي، الطرحة الشفافة المطرزة، العصابة السوداء مع إكليل العضية وكبش الفل الأبيض الكثيف، واللبة والحزام الذهبي بالعملات التقليدية",
+      en: "Midnight-navy velvet Tihama dress with antique gold embroidery, sheer embroidered veil, Al-Udiyah jasmine dome crown, thick Kabsh Full jasmine garland, and layered traditional gold coin jewelry",
     },
     greeting: {
       ar: "مرحباً بكم في سهول الفل! في تهامة نرحب بالضيف بعبق الفل وابتسامة دافئة.",
@@ -205,7 +205,7 @@ export const HERITAGE_CHARACTERS: HeritageCharacter[] = [
       ar: "تنسج جود عند الأصيل عقود الفل الجازاني (الكباش والعضية) من مزارع ضمد وأبو عريش وصامطة، لتروي حكاية العلاقة العريقة بين أهل تهامة والطبيعة المزهرة.",
       en: "At golden hour, Joud weaves fragrant jasmine garlands from the fertile farms of Damad, Abu Arish, and Samtah, celebrating Tihama's botanical artistry and warm heritage.",
     },
-    image: "/images/char-tihama-girl.jpg",
+    image: "/images/char-tihama-girl.jpg?v=2",
     interactiveFact: {
       ar: "يُعد «الفل الجازاني» رمزاً ثقافياً أصيلاً للترحيب والأفراح في منطقة جازان، وتُضفر أزهاره البيضاء يدوياً بدقة فنية عالية.",
       en: "Jazan's white Arabian jasmine (Full) is an iconic emblem of welcome and celebration, intricately hand-threaded into aromatic garlands every evening.",

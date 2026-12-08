@@ -23,7 +23,6 @@ export function HeritageCharacterCard({
   const [scrollOffset, setScrollOffset] = useState(0);
   const [tilt, setTilt] = useState({ rx: 0, ry: 0 });
   const [showFact, setShowFact] = useState(false);
-  const [interacted, setInteracted] = useState(false);
 
   // Subtle natural scroll-linked vertical parallax
   useEffect(() => {
@@ -120,57 +119,61 @@ export function HeritageCharacterCard({
           {locale === "ar" ? "شخصية تراثية تفاعلية" : "Interactive Heritage Portrait"}
         </span>
 
-        {/* Soft bottom gradient for readability */}
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-black/85 via-black/35 to-transparent" />
-
-        {/* Spoken Greeting Bubble on Hover / Click */}
-        <div
-          className={`absolute inset-x-3 bottom-3 rounded-2xl border border-white/20 bg-black/65 p-3 text-white backdrop-blur-md transition-all duration-300 ${
-            interacted
-              ? "translate-y-0 opacity-100"
-              : "translate-y-1 opacity-95 group-hover:translate-y-0"
-          }`}
-        >
-          <div className="mb-1 flex items-center justify-between gap-2">
-            <div>
-              <h4 className="text-sm font-bold leading-tight">
-                {character.name[locale]}
-              </h4>
-              <p className="text-[11px] text-amber-300">{character.role[locale]}</p>
-            </div>
-            <button
-              type="button"
-              onClick={() => {
-                setShowFact((v) => !v);
-                setInteracted(true);
-              }}
-              aria-expanded={showFact}
-              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-amber-400/20 text-amber-200 transition hover:bg-amber-400 hover:text-stone-950"
-              title={locale === "ar" ? "اكتشف القصة والزي" : "Reveal heritage note"}
-            >
-              {showFact ? (
-                <Info className="h-4 w-4" />
-              ) : (
-                <MessageCircle className="h-4 w-4" />
-              )}
-            </button>
-          </div>
-
-          <p className="text-xs leading-relaxed text-white/90">
-            “{character.greeting[locale]}”
-          </p>
-        </div>
+        {/* Soft subtle bottom edge fade (keeps full costume unobstructed) */}
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-black/55 to-transparent" />
       </div>
 
-      {/* Expandable Cultural & Attire Dossier */}
+      {/* Clean Character Identity, Greeting & Expandable Cultural Dossier BELOW Portrait */}
       <div
-        className={`px-2 pt-3 pb-1 text-xs ${
-          isLight ? "text-stone-700" : "text-white/80"
+        className={`px-3 pt-3.5 pb-2 text-xs ${
+          isLight ? "text-stone-700" : "text-white/85"
         }`}
       >
+        <div className="mb-2 flex items-center justify-between gap-2">
+          <div>
+            <h4
+              className={`text-sm font-bold leading-tight ${
+                isLight ? "text-stone-900" : "text-[#F8F4EC]"
+              }`}
+            >
+              {character.name[locale]}
+            </h4>
+            <p
+              className={`text-[11px] font-medium ${
+                isLight ? "text-amber-700" : "text-[#E5B869]"
+              }`}
+            >
+              {character.role[locale]}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => setShowFact((v) => !v)}
+            aria-expanded={showFact}
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#E5B869]/20 text-[#F5D9A6] transition hover:bg-[#E5B869] hover:text-stone-950"
+            title={locale === "ar" ? "اكتشف القصة والزي" : "Reveal heritage note"}
+          >
+            {showFact ? (
+              <Info className="h-4 w-4" />
+            ) : (
+              <MessageCircle className="h-4 w-4" />
+            )}
+          </button>
+        </div>
+
+        <p
+          className={`mb-2.5 rounded-xl border px-3 py-2 text-xs leading-relaxed ${
+            isLight
+              ? "border-stone-200 bg-stone-50 text-stone-800"
+              : "border-white/10 bg-white/[0.04] text-white/90"
+          }`}
+        >
+          “{character.greeting[locale]}”
+        </p>
+
         <div className="flex items-start justify-between gap-2">
-          <p className="line-clamp-2 leading-relaxed">
-            <span className="font-semibold">
+          <p className="leading-relaxed">
+            <span className="font-semibold text-[#F5D9A6]">
               {locale === "ar" ? "الزي التقليدي: " : "Traditional Attire: "}
             </span>
             {character.attireNotes[locale]}
@@ -179,10 +182,7 @@ export function HeritageCharacterCard({
 
         <button
           type="button"
-          onClick={() => {
-            setShowFact((v) => !v);
-            setInteracted(true);
-          }}
+          onClick={() => setShowFact((v) => !v)}
           className={`mt-2 inline-flex items-center gap-1.5 text-[11px] font-semibold transition ${
             isLight
               ? "text-emerald-800 hover:text-amber-700"
