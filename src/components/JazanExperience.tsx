@@ -5,7 +5,9 @@ import { Governorate, Locale } from "@/data/jazanData";
 import { OfficialNavbar } from "@/components/OfficialNavbar";
 import { OfficialJazanHome } from "@/components/OfficialJazanHome";
 import { GovernorateDrawer } from "@/components/GovernorateDrawer";
+import { GovernorateHubModal } from "@/components/GovernorateHubModal";
 import { AiTourismAssistant } from "@/components/AiTourismAssistant";
+import { hasGovernorateHubProfile } from "@/data/governorateHubData";
 
 export function JazanExperience() {
   const [locale, setLocale] = useState<Locale>("ar");
@@ -30,10 +32,14 @@ export function JazanExperience() {
     document.documentElement.dir = locale === "ar" ? "rtl" : "ltr";
   }, [locale]);
 
-  const handleAskAi = (prompt: string) => {
-    setExternalAiPrompt(prompt);
+  const handleAskAi = (prompt?: string) => {
+    if (prompt) setExternalAiPrompt(prompt);
     setAiOpen(true);
   };
+
+  const useHubExperience =
+    selectedGovernorate !== null &&
+    hasGovernorateHubProfile(selectedGovernorate.id);
 
   return (
     <div
@@ -115,15 +121,26 @@ export function JazanExperience() {
         </div>
       </footer>
 
-      {/* Interactive Governorate & Attraction Dossier Drawer */}
-      <GovernorateDrawer
-        governorate={selectedGovernorate}
-        locale={locale}
-        onClose={() => setSelectedGovernorate(null)}
-        onAskAi={handleAskAi}
-      />
+      {/* Phase 1 Pilot: Full Governorate Tourism & Services Hub (Samtah) */}
+      {useHubExperience ? (
+        <GovernorateHubModal
+          governorate={selectedGovernorate}
+          locale={locale}
+          reducedMotion={reducedMotion}
+          onClose={() => setSelectedGovernorate(null)}
+          onAskAi={handleAskAi}
+        />
+      ) : (
+        /* Existing Governorate Dossier Drawer preserved for all other governorates until pilot approval */
+        <GovernorateDrawer
+          governorate={selectedGovernorate}
+          locale={locale}
+          onClose={() => setSelectedGovernorate(null)}
+          onAskAi={handleAskAi}
+        />
+      )}
 
-      {/* Multilingual AI Tourism Assistant */}
+      {/* Context-Aware Multilingual AI Tourism Assistant */}
       <AiTourismAssistant
         locale={locale}
         isOpen={aiOpen}
@@ -131,6 +148,8 @@ export function JazanExperience() {
         externalPrompt={externalAiPrompt}
         onConsumeExternalPrompt={() => setExternalAiPrompt(null)}
         onSelectGovernorate={(gov) => setSelectedGovernorate(gov)}
+        activeGovernorateContext={selectedGovernorate}
+        hideLauncher={selectedGovernorate !== null}
       />
     </div>
   );
