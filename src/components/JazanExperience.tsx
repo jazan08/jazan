@@ -1,30 +1,21 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { ConceptId, Governorate, Locale } from "@/data/jazanData";
-import { DesignSwitcherBar } from "@/components/DesignSwitcherBar";
+import { Governorate, Locale } from "@/data/jazanData";
+import { OfficialNavbar } from "@/components/OfficialNavbar";
+import { OfficialJazanHome } from "@/components/OfficialJazanHome";
 import { GovernorateDrawer } from "@/components/GovernorateDrawer";
 import { AiTourismAssistant } from "@/components/AiTourismAssistant";
-import { ConceptCinematicOdyssey } from "@/components/concepts/ConceptCinematicOdyssey";
-import { ConceptLivingAtlas } from "@/components/concepts/ConceptLivingAtlas";
-import { ConceptEditorialMagazine } from "@/components/concepts/ConceptEditorialMagazine";
-import { ConceptSensoryHorizon } from "@/components/concepts/ConceptSensoryHorizon";
-import { ConceptHeritageTapestry } from "@/components/concepts/ConceptHeritageTapestry";
-import { ConceptImmersiveHeritageJourney } from "@/components/concepts/ConceptImmersiveHeritageJourney";
 
 export function JazanExperience() {
-  const [activeConcept, setActiveConcept] = useState<ConceptId>(
-    "immersive-heritage-journey"
-  );
   const [locale, setLocale] = useState<Locale>("ar");
   const [reducedMotion, setReducedMotion] = useState<boolean>(false);
-  const [selectedGovernorate, setSelectedGovernorate] = useState<Governorate | null>(
-    null
-  );
+  const [selectedGovernorate, setSelectedGovernorate] =
+    useState<Governorate | null>(null);
   const [aiOpen, setAiOpen] = useState<boolean>(false);
   const [externalAiPrompt, setExternalAiPrompt] = useState<string | null>(null);
 
-  // Respect OS prefers-reduced-motion automatically on mount
+  // Automatically respect OS prefers-reduced-motion preference
   useEffect(() => {
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
     setReducedMotion(mq.matches);
@@ -39,43 +30,28 @@ export function JazanExperience() {
     document.documentElement.dir = locale === "ar" ? "rtl" : "ltr";
   }, [locale]);
 
-  const handleSelectConcept = (id: ConceptId) => {
-    setActiveConcept(id);
-    window.scrollTo({ top: 0, behavior: reducedMotion ? "auto" : "smooth" });
-  };
-
   const handleAskAi = (prompt: string) => {
     setExternalAiPrompt(prompt);
     setAiOpen(true);
   };
 
-  const sharedProps = {
-    locale,
-    reducedMotion,
-    selectedGovernorateId: selectedGovernorate?.id ?? null,
-    onSelectGovernorate: (gov: Governorate) => setSelectedGovernorate(gov),
-    onOpenAi: () => setAiOpen(true),
-  };
-
   return (
     <div
       dir={locale === "ar" ? "rtl" : "ltr"}
-      className={`min-h-screen font-arabic antialiased ${
+      className={`min-h-screen bg-[#060B09] font-arabic text-[#F8F4EC] antialiased ${
         reducedMotion ? "reduced-motion-active" : ""
       }`}
     >
-      {/* Skip to Main Content Accessibility Link */}
+      {/* Accessibility Skip Link */}
       <a
         href="#main-experience"
-        className="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-amber-400 focus:px-4 focus:py-2 focus:text-sm focus:font-bold focus:text-stone-950"
+        className="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-[#E5B869] focus:px-4 focus:py-2 focus:text-sm focus:font-bold focus:text-[#08100D]"
       >
         {locale === "ar" ? "الانتقال إلى المحتوى الرئيسي" : "Skip to main content"}
       </a>
 
-      {/* Persistent Creative Director 5-Concept Switcher + AR/EN + Accessibility Bar */}
-      <DesignSwitcherBar
-        activeConcept={activeConcept}
-        onSelectConcept={handleSelectConcept}
+      {/* Official Glassmorphic Tourism Navbar */}
+      <OfficialNavbar
         locale={locale}
         onToggleLocale={() => setLocale((l) => (l === "ar" ? "en" : "ar"))}
         reducedMotion={reducedMotion}
@@ -83,49 +59,59 @@ export function JazanExperience() {
         onOpenAi={() => setAiOpen(true)}
       />
 
-      {/* Active Interactive Concept Preview */}
+      {/* Official Cinematic Home Experience */}
       <main id="main-experience">
-        {activeConcept === "cinematic-odyssey" && (
-          <ConceptCinematicOdyssey {...sharedProps} />
-        )}
-        {activeConcept === "living-atlas" && (
-          <ConceptLivingAtlas {...sharedProps} />
-        )}
-        {activeConcept === "editorial-magazine" && (
-          <ConceptEditorialMagazine {...sharedProps} />
-        )}
-        {activeConcept === "sensory-horizon" && (
-          <ConceptSensoryHorizon {...sharedProps} />
-        )}
-        {activeConcept === "heritage-tapestry" && (
-          <ConceptHeritageTapestry {...sharedProps} />
-        )}
-        {activeConcept === "immersive-heritage-journey" && (
-          <ConceptImmersiveHeritageJourney {...sharedProps} />
-        )}
+        <OfficialJazanHome
+          locale={locale}
+          reducedMotion={reducedMotion}
+          selectedGovernorateId={selectedGovernorate?.id ?? null}
+          onSelectGovernorate={(gov) => setSelectedGovernorate(gov)}
+          onOpenAi={() => setAiOpen(true)}
+        />
       </main>
 
-      {/* Transparent Prototype Footer */}
-      <footer className="border-t border-white/10 bg-[#050807] px-5 pt-10 pb-24 text-xs text-white/65 sm:px-8 sm:pb-16">
-        <div className="mx-auto flex max-w-[1360px] flex-col justify-between gap-4 md:flex-row md:items-center">
+      {/* Official Clean Tourism Footer */}
+      <footer className="border-t border-[#E5B869]/20 bg-[#050A08] px-5 pt-12 pb-24 text-xs text-[#F8F4EC]/68 sm:px-8 sm:pb-14">
+        <div className="mx-auto flex max-w-[1340px] flex-col justify-between gap-6 md:flex-row md:items-center">
           <div>
-            <div className="text-sm font-bold text-white">
-              جازان | JAZAN —{" "}
-              <span className="font-normal text-amber-300">
-                {locale === "ar"
-                  ? "نسخة معاينة تصميمية خاصة (غير منشورة للعامة)"
-                  : "Private Interactive Design Preview (Unpublished)"}
+            <div className="flex items-baseline gap-2">
+              <span className="font-arabicDisplay text-base font-extrabold text-[#F8F4EC]">
+                جازان
+              </span>
+              <span className="text-xs font-bold tracking-[0.24em] text-[#E5B869]">
+                JAZAN
               </span>
             </div>
-            <p className="mt-1 max-w-2xl leading-relaxed">
+            <p className="mt-2 max-w-xl leading-relaxed">
               {locale === "ar"
-                ? "تم بناء ٦ مفاهيم تصميمية تفاعلية (بما فيها المفهوم ٠٦: رحلة التراث الغامرة بشخصيات كاملة مدمجة بالبيئة ومكتبة أصول منظمة للاستبدال) مع دعم العربية (RTL) والإنجليزية (LTR)، وخريطة جغرافية تفاعلية، ومساعد سياحي ذكي. البيانات التشغيلية غير المؤكدة موسومة بوضوح."
-                : "Featuring 6 distinct interactive design concepts (including Concept 06: JAZAN — Immersive Heritage Journey with integrated full-body characters and a replaceable asset library), Arabic RTL & English LTR support, interactive Jazan cartography, and an AI guide prototype. Unverified operational details are transparently marked."}
+                ? "اكتشف تنوع منطقة جازان في المملكة العربية السعودية — من مدرجات البن الخولاني في الجبال وسهول الفل في تهامة إلى سواحل البحر الأحمر وجزر فرسان."
+                : "Discover the extraordinary diversity of Jazan, Saudi Arabia — from Khawlani coffee highlands and Tihama jasmine plains to Red Sea shores and the Farasan Islands."}
             </p>
           </div>
-          <div className="shrink-0 font-mono text-[11px] text-white/50">
-            © {new Date().getFullYear()} JAZAN PREVIEW • LOCAL DEV ONLY
+
+          <div className="flex flex-wrap items-center gap-4 text-xs text-[#F8F4EC]/75">
+            <a href="#hero" className="transition hover:text-[#E5B869]">
+              {locale === "ar" ? "الرئيسية" : "Home"}
+            </a>
+            <a href="#mountains" className="transition hover:text-[#E5B869]">
+              {locale === "ar" ? "اكتشف جازان" : "Discover"}
+            </a>
+            <a href="#attractions" className="transition hover:text-[#E5B869]">
+              {locale === "ar" ? "المعالم السياحية" : "Attractions"}
+            </a>
+            <a href="#atlas-room" className="transition hover:text-[#E5B869]">
+              {locale === "ar" ? "الخريطة التفاعلية" : "Map"}
+            </a>
           </div>
+        </div>
+
+        <div className="mx-auto mt-8 flex max-w-[1340px] flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-5 text-[11px] text-[#F8F4EC]/45">
+          <span>
+            {locale === "ar"
+              ? "© جازان السياحية — جميع الحقوق محفوظة"
+              : "© Visit Jazan — All rights reserved"}
+          </span>
+          <span className="font-mono">JAZAN • SAUDI ARABIA</span>
         </div>
       </footer>
 
@@ -137,7 +123,7 @@ export function JazanExperience() {
         onAskAi={handleAskAi}
       />
 
-      {/* Multilingual AI Tourism Assistant Prototype */}
+      {/* Multilingual AI Tourism Assistant */}
       <AiTourismAssistant
         locale={locale}
         isOpen={aiOpen}

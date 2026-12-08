@@ -2,6 +2,23 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  /* JAZAN — Official Cinematic Design System Tokens */
+  --jazan-gold: #e5b869;
+  --jazan-gold-warm: #c89552;
+  --jazan-gold-soft: #f5d9a6;
+  --jazan-forest-deep: #060b09;
+  --jazan-forest-rich: #0d2018;
+  --jazan-forest-terrace: #2d6a4f;
+  --jazan-marine-deep: #061f2a;
+  --jazan-marine-blue: #0b3b49;
+  --jazan-marine-turquoise: #12a4b5;
+  --jazan-ivory: #f8f4ec;
+  --jazan-glass-bg: rgba(6, 13, 11, 0.68);
+  --jazan-glass-border: rgba(255, 255, 255, 0.14);
+  --jazan-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 @layer base {
   html {
     scroll-behavior: smooth;

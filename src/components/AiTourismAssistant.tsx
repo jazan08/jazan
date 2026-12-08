@@ -222,6 +222,15 @@ export function AiTourismAssistant({
     });
   }, [messages, isOpen]);
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onOpenChange(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [isOpen, onOpenChange]);
+
   const handleSend = (overrideText?: string) => {
     const trimmed = (overrideText ?? input).trim();
     if (!trimmed) return;
