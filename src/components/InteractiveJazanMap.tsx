@@ -22,7 +22,7 @@ interface InteractiveJazanMapProps {
 
 const REGION_DOT_COLOR: Record<RegionId, string> = {
   mountains: "#34D399",
-  tihama: "#F59E0B",
+  tihama: "#F5B841",
   coast: "#38BDF8",
   farasan: "#2DD4BF",
 };
@@ -34,6 +34,90 @@ const REGION_DOT_COLOR_LIGHT: Record<RegionId, string> = {
   farasan: "#0D9488",
 };
 
+type LabelPlacement = "top" | "bottom" | "left" | "right";
+
+interface ReliefPinPlacement {
+  x: number;
+  y: number;
+  placement: LabelPlacement;
+}
+
+/**
+ * Calibrated geographic positions on the 1000x1000 3D shaded-relief map of Jazan
+ * (`/images/jazan-relief-map.jpg`), paired with collision-free directional label
+ * anchors so all 17 governorate names remain crisp and non-overlapping in AR & EN.
+ */
+const RELIEF_MAP_PINS: Record<string, ReliefPinPlacement> = {
+  // === COASTAL GOVERNORATES (4) ===
+  "al-darb": { x: 268, y: 245, placement: "top" },
+  baish: { x: 348, y: 382, placement: "left" },
+  sabya: { x: 406, y: 492, placement: "left" },
+  jizan: { x: 458, y: 646, placement: "left" },
+
+  // === MOUNTAIN GOVERNORATES (6) ===
+  "al-rayth": { x: 578, y: 306, placement: "top" },
+  "al-dayer": { x: 726, y: 368, placement: "right" },
+  harub: { x: 512, y: 396, placement: "left" },
+  fayfa: { x: 704, y: 446, placement: "right" },
+  "al-eidabi": { x: 598, y: 462, placement: "top" },
+  "al-aridah": { x: 710, y: 556, placement: "right" },
+
+  // === TIHAMA GOVERNORATES (6) ===
+  damad: { x: 506, y: 540, placement: "bottom" },
+  "abu-arish": { x: 596, y: 616, placement: "right" },
+  "al-harth": { x: 738, y: 696, placement: "right" },
+  "ahad-al-masarihah": { x: 586, y: 718, placement: "left" },
+  samtah: { x: 578, y: 804, placement: "left" },
+  "al-tuwal": { x: 618, y: 882, placement: "right" },
+
+  // === FARASAN ARCHIPELAGO (1) ===
+  "farasan-islands": { x: 184, y: 744, placement: "top" },
+};
+
+function computePillMetrics(
+  label: string,
+  locale: Locale,
+  placement: LabelPlacement
+) {
+  const charUnit = locale === "ar" ? 8.2 : 8.1;
+  const pillW = Math.max(78, Math.round(label.length * charUnit + 32));
+  const pillH = 26;
+  const gap = 15;
+
+  let rectX = -pillW / 2;
+  let rectY = -gap - pillH;
+  let lineX2 = 0;
+  let lineY2 = -gap;
+
+  if (placement === "bottom") {
+    rectX = -pillW / 2;
+    rectY = gap;
+    lineX2 = 0;
+    lineY2 = gap;
+  } else if (placement === "left") {
+    rectX = -gap - pillW;
+    rectY = -pillH / 2;
+    lineX2 = -gap;
+    lineY2 = 0;
+  } else if (placement === "right") {
+    rectX = gap;
+    rectY = -pillH / 2;
+    lineX2 = gap;
+    lineY2 = 0;
+  }
+
+  return {
+    pillW,
+    pillH,
+    rectX,
+    rectY,
+    textX: rectX + pillW / 2,
+    textY: rectY + pillH / 2 + 4.5,
+    lineX2,
+    lineY2,
+  };
+}
+
 export function InteractiveJazanMap({
   locale,
   activeRegion = "all",
@@ -44,7 +128,9 @@ export function InteractiveJazanMap({
   compact = false,
 }: InteractiveJazanMapProps) {
   const [hoveredId, setHoveredId] = useState<string | null>(null);
-  const [internalFilter, setInternalFilter] = useState<RegionId | "all">(activeRegion);
+  const [internalFilter, setInternalFilter] = useState<RegionId | "all">(
+    activeRegion
+  );
 
   const effectiveFilter = onFilterRegion ? activeRegion : internalFilter;
   const setFilter = (r: RegionId | "all") => {
@@ -61,6 +147,15 @@ export function InteractiveJazanMap({
       : GOVERNORATES.filter((g) => g.regionId === effectiveFilter);
 
   const hoveredGov = GOVERNORATES.find((g) => g.id === hoveredId) ?? null;
+
+  // Render hovered/selected pin last so it always sits on top in SVG z-order
+  const orderedGovernorates = [...GOVERNORATES].sort((a, b) => {
+    const scoreA =
+      a.id === hoveredId ? 2 : a.id === selectedGovernorateId ? 1 : 0;
+    const scoreB =
+      b.id === hoveredId ? 2 : b.id === selectedGovernorateId ? 1 : 0;
+    return scoreA - scoreB;
+  });
 
   const containerClass =
     variant === "parchment"
@@ -84,7 +179,9 @@ export function InteractiveJazanMap({
         <div className="flex items-center gap-2.5">
           <div
             className={`flex h-9 w-9 items-center justify-center rounded-xl ${
-              isLight ? "bg-[#183B2E]/10 text-[#183B2E]" : "bg-white/10 text-amber-300"
+              isLight
+                ? "bg-[#183B2E]/10 text-[#183B2E]"
+                : "bg-white/10 text-amber-300"
             }`}
           >
             <Compass className="h-4 w-4" />
@@ -108,7 +205,11 @@ export function InteractiveJazanMap({
         </div>
 
         {/* Region Filter Chips */}
-        <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Region filters">
+        <div
+          className="flex flex-wrap items-center gap-1.5"
+          role="group"
+          aria-label="Region filters"
+        >
           <button
             type="button"
             onClick={() => setFilter("all")}
@@ -168,341 +269,269 @@ export function InteractiveJazanMap({
         </div>
       </div>
 
-      {/* Interactive SVG Topographic & Bathymetric Schematic */}
-      <div className="relative w-full overflow-hidden rounded-xl border border-current/10">
-        <svg
-          viewBox="0 0 600 520"
-          className="h-auto w-full select-none"
-          role="img"
-          aria-label={
-            locale === "ar"
-              ? "خريطة تفاعلية لمحافظات منطقة جازان وجزر فرسان"
-              : "Interactive map of Jazan Region governorates and Farasan Islands"
-          }
-        >
-          <defs>
-            <linearGradient id={`seaGrad-${variant}`} x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor={isLight ? "#C7E4EC" : "#072838"} />
-              <stop offset="100%" stopColor={isLight ? "#A7D3DF" : "#0B4659"} />
-            </linearGradient>
-            <linearGradient id={`landGrad-${variant}`} x1="0%" y1="0%" x2="100%" y2="0%">
-              <stop offset="0%" stopColor={isLight ? "#EAE0CA" : "#18211C"} />
-              <stop offset="55%" stopColor={isLight ? "#E2D4B7" : "#1E2B22"} />
-              <stop offset="100%" stopColor={isLight ? "#C7D8C5" : "#123225"} />
-            </linearGradient>
-            <radialGradient id={`mtnGlow-${variant}`} cx="78%" cy="38%" r="42%">
-              <stop offset="0%" stopColor={isLight ? "#2D6A4F" : "#34D399"} stopOpacity="0.28" />
-              <stop offset="100%" stopColor={isLight ? "#2D6A4F" : "#34D399"} stopOpacity="0" />
-            </radialGradient>
-            <radialGradient id={`reefGlow-${variant}`} cx="20%" cy="60%" r="28%">
-              <stop offset="0%" stopColor="#14B8A6" stopOpacity="0.34" />
-              <stop offset="100%" stopColor="#14B8A6" stopOpacity="0" />
-            </radialGradient>
-          </defs>
-
-          {/* Red Sea Backdrop */}
-          <rect x="0" y="0" width="600" height="520" fill={`url(#seaGrad-${variant})`} />
-          <rect x="0" y="0" width="600" height="520" fill={`url(#reefGlow-${variant})`} />
-
-          {/* Subtle Cartographic Lat/Lon Grid */}
-          {[100, 200, 300, 400, 500].map((x) => (
-            <line
-              key={`vx-${x}`}
-              x1={x}
-              y1="0"
-              x2={x}
-              y2="520"
-              stroke={isLight ? "rgba(30,40,35,0.08)" : "rgba(255,255,255,0.06)"}
-              strokeDasharray="3 5"
-            />
-          ))}
-          {[100, 200, 300, 400].map((y) => (
-            <line
-              key={`hy-${y}`}
-              x1="0"
-              y1={y}
-              x2="600"
-              y2={y}
-              stroke={isLight ? "rgba(30,40,35,0.08)" : "rgba(255,255,255,0.06)"}
-              strokeDasharray="3 5"
-            />
-          ))}
-
-          {/* Bathymetry Rings around Farasan */}
-          <ellipse
-            cx="114"
-            cy="314"
-            rx="78"
-            ry="66"
-            fill="none"
-            stroke={isLight ? "rgba(13,148,136,0.3)" : "rgba(45,212,191,0.28)"}
-            strokeWidth="1.2"
-            strokeDasharray="4 4"
-          />
-          <ellipse
-            cx="114"
-            cy="314"
-            rx="50"
-            ry="42"
-            fill={isLight ? "rgba(20,184,166,0.14)" : "rgba(45,212,191,0.14)"}
-          />
-
-          {/* Mainland Jazan Schematic Silhouette (NW to SE Red Sea Coast + Eastern Highlands) */}
-          <path
-            d="M 188 18 L 478 28 L 548 130 L 535 280 L 495 435 L 385 492 L 325 462 L 298 395 L 258 332 L 236 286 L 258 242 L 240 190 L 210 130 L 175 74 Z"
-            fill={`url(#landGrad-${variant})`}
-            stroke={isLight ? "#8C7A5B" : "rgba(255,255,255,0.24)"}
-            strokeWidth="1.8"
-          />
-
-          {/* Highland Mountain Elevation Glow & Contour Lines (Eastern Sarawat Arc) */}
-          <path
-            d="M 188 18 L 478 28 L 548 130 L 535 280 L 495 435 L 385 492 L 325 462 L 298 395 L 258 332 L 236 286 L 258 242 L 240 190 L 210 130 L 175 74 Z"
-            fill={`url(#mtnGlow-${variant})`}
-          />
-          <path
-            d="M 340 70 Q 430 90 485 165 Q 505 230 462 320"
-            fill="none"
-            stroke={isLight ? "rgba(29,107,74,0.35)" : "rgba(52,211,153,0.28)"}
-            strokeWidth="1.4"
-            strokeDasharray="6 4"
-          />
-          <path
-            d="M 378 90 Q 455 120 495 190 Q 510 245 478 300"
-            fill="none"
-            stroke={isLight ? "rgba(29,107,74,0.5)" : "rgba(52,211,153,0.4)"}
-            strokeWidth="1.2"
-          />
-
-          {/* Farasan Archipelago Coral Islands */}
-          <g>
-            <path
-              d="M 88 296 Q 108 278 132 292 Q 144 312 126 328 Q 98 334 86 314 Z"
-              fill={isLight ? "#F0E5CC" : "#1B4A4A"}
-              stroke="#2DD4BF"
-              strokeWidth="1.4"
-            />
-            <ellipse
-              cx="84"
-              cy="336"
-              rx="14"
-              ry="7"
-              fill={isLight ? "#F0E5CC" : "#1B4A4A"}
-              stroke="#2DD4BF"
-              strokeWidth="1"
-            />
-            <ellipse
-              cx="144"
-              cy="280"
-              rx="9"
-              ry="5"
-              fill={isLight ? "#F0E5CC" : "#1B4A4A"}
-              stroke="#2DD4BF"
-              strokeWidth="1"
-            />
-          </g>
-
-          {/* Maritime Ferry Route Line: Jizan Port <-> Farasan */}
-          <path
-            d="M 248 302 Q 182 296 122 312"
-            fill="none"
-            stroke="#2DD4BF"
-            strokeWidth="1.6"
-            strokeDasharray="5 5"
-            opacity="0.8"
-          />
-
-          {/* Zone Watermark Labels */}
-          <text
-            x="88"
-            y="148"
-            textAnchor="middle"
-            fill={isLight ? "rgba(15,80,105,0.62)" : "rgba(186,230,253,0.52)"}
-            fontSize="11"
-            fontWeight="700"
-            letterSpacing="1.5"
+      {/* Interactive 3D Shaded-Relief Topographic Map Stage */}
+      <div className="relative w-full overflow-hidden rounded-xl border border-current/15 bg-[#0A1E28]">
+        <div className="mx-auto w-full max-w-[840px]">
+          <svg
+            viewBox="0 0 1000 1000"
+            className="block h-auto w-full select-none"
+            role="img"
+            aria-label={
+              locale === "ar"
+                ? "خريطة تضاريس تفاعلية لمحافظات منطقة جازان وجزر فرسان"
+                : "Interactive relief map of Jazan Region governorates and Farasan Islands"
+            }
           >
-            {locale === "ar" ? "البحر الأحمر" : "RED SEA"}
-          </text>
-          <text
-            x="472"
-            y="74"
-            textAnchor="middle"
-            fill={isLight ? "rgba(24,80,55,0.72)" : "rgba(110,231,183,0.62)"}
-            fontSize="11"
-            fontWeight="700"
-          >
-            {locale === "ar" ? "القطاع الجبلي" : "HIGHLANDS"}
-          </text>
-          <text
-            x="355"
-            y="482"
-            textAnchor="middle"
-            fill={isLight ? "rgba(140,86,28,0.72)" : "rgba(252,211,77,0.58)"}
-            fontSize="11"
-            fontWeight="700"
-          >
-            {locale === "ar" ? "سهول تهامة" : "TIHAMA PLAINS"}
-          </text>
+            <defs>
+              <filter
+                id="pin-pill-shadow"
+                x="-25%"
+                y="-30%"
+                width="150%"
+                height="180%"
+              >
+                <feDropShadow
+                  dx="0"
+                  dy="3"
+                  stdDeviation="4"
+                  floodColor="#000000"
+                  floodOpacity="0.55"
+                />
+              </filter>
+              <radialGradient id="map-edge-vignette" cx="50%" cy="50%" r="68%">
+                <stop offset="72%" stopColor="#061218" stopOpacity="0" />
+                <stop offset="100%" stopColor="#061218" stopOpacity="0.34" />
+              </radialGradient>
+            </defs>
 
-          {/* Compass Rose (Top-Left) */}
-          <g transform="translate(46, 48)" opacity="0.8">
-            <circle
-              cx="0"
-              cy="0"
-              r="20"
-              fill="none"
-              stroke={isLight ? "#183B2E" : "rgba(255,255,255,0.35)"}
-              strokeWidth="1"
-            />
-            <polygon
-              points="0,-16 4,-2 0,-5 -4,-2"
-              fill={isLight ? "#C46B3B" : "#F59E0B"}
-            />
-            <polygon
-              points="0,16 3,2 0,5 -3,2"
-              fill={isLight ? "#183B2E" : "rgba(255,255,255,0.45)"}
-            />
-            <text
+            {/* Official 3D Topographic Relief Map Background */}
+            <image
+              href="/images/jazan-relief-map.jpg"
               x="0"
-              y="-23"
+              y="0"
+              width="1000"
+              height="1000"
+              preserveAspectRatio="xMidYMid slice"
+            />
+
+            {/* Subtle Edge Vignette for Cinematic Frame Integration */}
+            <rect
+              x="0"
+              y="0"
+              width="1000"
+              height="1000"
+              fill="url(#map-edge-vignette)"
+              className="pointer-events-none"
+            />
+
+            {/* Subtle Maritime Ferry Curve: Jizan Port <-> Farasan Archipelago */}
+            <path
+              d="M 452 650 Q 320 662 192 742"
+              fill="none"
+              stroke="#5EEAD4"
+              strokeWidth="2.4"
+              strokeDasharray="7 7"
+              strokeLinecap="round"
+              opacity={
+                effectiveFilter === "all" ||
+                effectiveFilter === "farasan" ||
+                effectiveFilter === "coast"
+                  ? 0.82
+                  : 0.2
+              }
+              className="pointer-events-none transition-opacity duration-300"
+            />
+
+            {/* Cartographic Watermark Label: Red Sea */}
+            <text
+              x="128"
+              y="476"
               textAnchor="middle"
-              fontSize="9"
+              fill="rgba(224,247,255,0.72)"
+              fontSize="18"
               fontWeight="700"
-              fill={isLight ? "#183B2E" : "#FDE68A"}
+              letterSpacing={locale === "ar" ? "0.5" : "3"}
+              style={{ textShadow: "0 2px 10px rgba(3,20,30,0.75)" }}
+              className="pointer-events-none"
             >
-              {locale === "ar" ? "ش" : "N"}
+              {locale === "ar" ? "البحر الأحمر" : "RED SEA"}
             </text>
-          </g>
 
-          {/* Interactive Governorate Pins */}
-          {GOVERNORATES.map((gov) => {
-            const isMatch =
-              effectiveFilter === "all" || gov.regionId === effectiveFilter;
-            const isSelected = selectedGovernorateId === gov.id;
-            const isHovered = hoveredId === gov.id;
-            const color = dotColors[gov.regionId];
+            {/* Compass Rose (Top-Left) */}
+            <g
+              transform="translate(64, 68)"
+              opacity="0.92"
+              filter="url(#pin-pill-shadow)"
+              className="pointer-events-none"
+            >
+              <circle
+                cx="0"
+                cy="0"
+                r="28"
+                fill="rgba(7,19,24,0.62)"
+                stroke="rgba(229,184,105,0.65)"
+                strokeWidth="1.4"
+              />
+              <polygon points="0,-20 5,-2 0,-6 -5,-2" fill="#E5B869" />
+              <polygon
+                points="0,20 4,2 0,6 -4,2"
+                fill="rgba(248,244,236,0.65)"
+              />
+              <text
+                x="0"
+                y="-34"
+                textAnchor="middle"
+                fontSize="13"
+                fontWeight="800"
+                fill="#F5D9A6"
+              >
+                {locale === "ar" ? "ش" : "N"}
+              </text>
+            </g>
 
-            if (!isMatch) {
+            {/* Interactive Governorate Pins & Professionally Distributed Labels */}
+            {orderedGovernorates.map((gov) => {
+              const pin = RELIEF_MAP_PINS[gov.id];
+              if (!pin) return null;
+
+              const isMatch =
+                effectiveFilter === "all" || gov.regionId === effectiveFilter;
+              const isSelected = selectedGovernorateId === gov.id;
+              const isHovered = hoveredId === gov.id;
+              const isActive = isSelected || isHovered;
+              const color = dotColors[gov.regionId];
+              const shortLabel = gov.name[locale].split(" (")[0];
+              const metrics = computePillMetrics(
+                shortLabel,
+                locale,
+                pin.placement
+              );
+
+              if (!isMatch) {
+                return (
+                  <g
+                    key={gov.id}
+                    transform={`translate(${pin.x}, ${pin.y})`}
+                    opacity={0.28}
+                    className="pointer-events-none"
+                  >
+                    <circle
+                      r="5"
+                      fill={color}
+                      stroke="#07120F"
+                      strokeWidth="1.6"
+                    />
+                  </g>
+                );
+              }
+
               return (
                 <g
                   key={gov.id}
-                  transform={`translate(${gov.mapX}, ${gov.mapY})`}
-                  opacity={0.18}
-                  className="pointer-events-none"
+                  data-map-governorate={gov.id}
+                  transform={`translate(${pin.x}, ${pin.y})`}
+                  className="cursor-pointer"
+                  onMouseEnter={() => setHoveredId(gov.id)}
+                  onMouseLeave={() => setHoveredId(null)}
+                  onClick={() => onSelectGovernorate(gov)}
+                  role="button"
+                  tabIndex={0}
+                  aria-label={`${gov.name[locale]} — ${gov.tagline[locale]}`}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      onSelectGovernorate(gov);
+                    }
+                  }}
                 >
-                  <circle r="3.5" fill={color} />
+                  {/* Subtle Leader Hairline Connector */}
+                  <line
+                    x1="0"
+                    y1="0"
+                    x2={metrics.lineX2}
+                    y2={metrics.lineY2}
+                    stroke={isActive ? "#E5B869" : "rgba(248,244,236,0.75)"}
+                    strokeWidth={isActive ? "2" : "1.4"}
+                    strokeLinecap="round"
+                  />
+
+                  {/* Outer Pulse / Focus Halo */}
+                  <circle
+                    r={isActive ? 19 : 12}
+                    fill={color}
+                    fillOpacity={isActive ? 0.34 : 0.18}
+                    stroke={isActive ? "#E5B869" : color}
+                    strokeOpacity={isActive ? 0.95 : 0.45}
+                    strokeWidth={isActive ? "2" : "1.1"}
+                  />
+
+                  {/* Pin Core */}
+                  <circle
+                    r={isActive ? 8.5 : 6.5}
+                    fill={isActive ? "#E5B869" : color}
+                    stroke="#07110E"
+                    strokeWidth="2.4"
+                  />
+
+                  {/* Crisp High-Contrast Governorate Label Pill */}
+                  <g filter="url(#pin-pill-shadow)">
+                    <rect
+                      x={metrics.rectX}
+                      y={metrics.rectY}
+                      width={metrics.pillW}
+                      height={metrics.pillH}
+                      rx="13"
+                      fill={
+                        isActive ? "#E5B869" : "rgba(7, 16, 14, 0.88)"
+                      }
+                      stroke={isActive ? "#FFF6E3" : color}
+                      strokeOpacity={isActive ? 1 : 0.85}
+                      strokeWidth={isActive ? "1.8" : "1.3"}
+                    />
+                    <text
+                      x={metrics.textX}
+                      y={metrics.textY}
+                      textAnchor="middle"
+                      fontSize="13.5"
+                      fontWeight="700"
+                      fill={isActive ? "#08100D" : "#F8F4EC"}
+                    >
+                      {shortLabel}
+                    </text>
+                  </g>
                 </g>
               );
-            }
-
-            return (
-              <g
-                key={gov.id}
-                transform={`translate(${gov.mapX}, ${gov.mapY})`}
-                className="cursor-pointer transition-opacity duration-300"
-                onMouseEnter={() => setHoveredId(gov.id)}
-                onMouseLeave={() => setHoveredId(null)}
-                onClick={() => onSelectGovernorate(gov)}
-                role="button"
-                tabIndex={0}
-                aria-label={`${gov.name[locale]} — ${gov.tagline[locale]}`}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" || e.key === " ") {
-                    e.preventDefault();
-                    onSelectGovernorate(gov);
-                  }
-                }}
-              >
-                {/* Outer Pulse Ring */}
-                {(isSelected || isHovered) && (
-                  <circle
-                    r="16"
-                    fill={color}
-                    fillOpacity="0.22"
-                    stroke={color}
-                    strokeWidth="1.2"
-                  />
-                )}
-                {/* Pin Core */}
-                <circle
-                  r={isSelected ? 7.5 : isHovered ? 7 : 5.5}
-                  fill={color}
-                  stroke={isLight ? "#FAF7F2" : "#070B0A"}
-                  strokeWidth="2"
-                />
-                {/* Label pill */}
-                <g transform="translate(0, -14)">
-                  <rect
-                    x={locale === "ar" ? -34 : -37}
-                    y="-12"
-                    width={locale === "ar" ? 68 : 74}
-                    height="17"
-                    rx="8.5"
-                    fill={
-                      isSelected || isHovered
-                        ? isLight
-                          ? "#183B2E"
-                          : "#F59E0B"
-                        : isLight
-                        ? "rgba(250,247,242,0.92)"
-                        : "rgba(7,15,14,0.86)"
-                    }
-                    stroke={color}
-                    strokeOpacity={isSelected || isHovered ? 1 : 0.45}
-                    strokeWidth="0.9"
-                  />
-                  <text
-                    x="0"
-                    y="-0.5"
-                    textAnchor="middle"
-                    fontSize="8.8"
-                    fontWeight="700"
-                    fill={
-                      isSelected || isHovered
-                        ? isLight
-                          ? "#FFFFFF"
-                          : "#090D0B"
-                        : isLight
-                        ? "#1C1917"
-                        : "#F8FAFC"
-                    }
-                  >
-                    {gov.name[locale].split(" (")[0]}
-                  </text>
-                </g>
-              </g>
-            );
-          })}
-        </svg>
+            })}
+          </svg>
+        </div>
 
         {/* Live Hover / Instruction Strip */}
         <div
           className={`flex flex-wrap items-center justify-between gap-2 border-t px-4 py-2.5 text-xs ${
             isLight
-              ? "border-stone-300/70 bg-stone-100/80 text-stone-700"
-              : "border-white/10 bg-black/40 text-white/80"
+              ? "border-stone-300/70 bg-stone-100/90 text-stone-700"
+              : "border-white/10 bg-[#06100E]/90 text-white/85"
           }`}
         >
           {hoveredGov ? (
             <div className="flex items-center gap-2">
-              <MapPin className="h-3.5 w-3.5 text-amber-500" />
+              <MapPin className="h-3.5 w-3.5 text-[#E5B869]" />
               <span className="font-bold">{hoveredGov.name[locale]}</span>
-              <span className="opacity-75">— {hoveredGov.tagline[locale]}</span>
+              <span className="opacity-80">— {hoveredGov.tagline[locale]}</span>
             </div>
           ) : (
-            <div className="flex items-center gap-2 opacity-75">
-              <Layers className="h-3.5 w-3.5" />
+            <div className="flex items-center gap-2 opacity-80">
+              <Layers className="h-3.5 w-3.5 text-[#E5B869]" />
               <span>
                 {locale === "ar"
-                  ? `عرض ${visibleGovernorates.length} موقعاً تفاعلياً • خريطة تخطيطية استرشادية`
-                  : `Showing ${visibleGovernorates.length} interactive destinations • Schematic orientation map`}
+                  ? `عرض ${visibleGovernorates.length} محافظة ووجهة تفاعلية • خريطة تضاريس استرشادية لمنطقة جازان`
+                  : `Showing ${visibleGovernorates.length} interactive destinations • Relief orientation map of Jazan`}
               </span>
             </div>
           )}
           <span
             dir="ltr"
-            className="inline-block font-mono text-[10px] uppercase tracking-wider opacity-60"
+            className="inline-block font-mono text-[10px] uppercase tracking-wider opacity-65"
           >
             16.5°–17.8°N • 41.8°–43.3°E
           </span>
