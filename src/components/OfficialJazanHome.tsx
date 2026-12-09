@@ -147,13 +147,80 @@ export function OfficialJazanHome({
   const alSharifCategory = getSamtahCategoryLabel(SAMTAH_AL_SHARIF_FORT.category);
   const alSharifHistory = getSamtahHistoricalFacts(SAMTAH_AL_SHARIF_FORT);
 
-  const signatureAttractions = [
-    GOVERNORATES.find((g) => g.id === "fayfa")!,
-    GOVERNORATES.find((g) => g.id === "al-rayth")!,
-    samtahGov,
-    GOVERNORATES.find((g) => g.id === "abu-arish")!,
-    GOVERNORATES.find((g) => g.id === "jizan")!,
-    GOVERNORATES.find((g) => g.id === "farasan-islands")!,
+  const signatureAttractions: Array<{
+    gov: Governorate;
+    attractionIndex: number;
+    imageSrc: string;
+    objectPosition: string;
+    badge: { ar: string; en: string };
+    imageAlt: { ar: string; en: string };
+  }> = [
+    {
+      gov: GOVERNORATES.find((g) => g.id === "fayfa")!,
+      attractionIndex: 0,
+      imageSrc: "/images/landmarks/fayfa-mountains.jpg",
+      objectPosition: "50% 45%",
+      badge: { ar: "صورة حقيقية • واس", en: "Real Photo • SPA" },
+      imageAlt: {
+        ar: "صورة حقيقية للسحاب يعانق مدرجات جبال فيفاء الخضراء بمنطقة جازان — وكالة الأنباء السعودية",
+        en: "Real photograph of clouds embracing the green terraced mountains of Fayfa, Jazan — Saudi Press Agency (CC BY-SA 4.0)",
+      },
+    },
+    {
+      gov: GOVERNORATES.find((g) => g.id === "al-rayth")!,
+      attractionIndex: 0,
+      imageSrc: "/images/landmarks/wadi-lajab.jpg",
+      objectPosition: "50% 58%",
+      badge: { ar: "صورة حقيقية • ويكيميديا", en: "Real Photo • Wikimedia" },
+      imageAlt: {
+        ar: "صورة حقيقية لصدع وادي لجب الصخري والمياه الجارية في محافظة الريث بمنطقة جازان",
+        en: "Real photograph of Wadi Lajab Canyon walls and stream in Al-Rayth, Jazan (CC BY 4.0)",
+      },
+    },
+    {
+      gov: samtahGov,
+      attractionIndex: 0,
+      imageSrc: "/images/governorates/samtah-hero.jpg",
+      objectPosition: "50% 42%",
+      badge: { ar: "صورة فنية توضيحية", en: "Artistic illustration" },
+      imageAlt: {
+        ar: "صورة فنية توضيحية معالجة مستلهمة من واجهة حصن الشريف الأثري بصامطة",
+        en: "Artistically edited illustrative visual inspired by Al-Sharif Historic Fort in Samtah",
+      },
+    },
+    {
+      gov: GOVERNORATES.find((g) => g.id === "abu-arish")!,
+      attractionIndex: 0,
+      imageSrc: "/images/landmarks/dar-alnasr-fort.jpg",
+      objectPosition: "50% 38%",
+      badge: { ar: "صورة حقيقية • ويكيميديا", en: "Real Photo • Wikimedia" },
+      imageAlt: {
+        ar: "صورة حقيقية لأطلال قلعة دار النصر التاريخية في محافظة أبو عريش بمنطقة جازان",
+        en: "Real photograph of historic Dar Al-Nasr Fortress in Abu Arish, Jazan (CC BY-SA 4.0)",
+      },
+    },
+    {
+      gov: GOVERNORATES.find((g) => g.id === "jizan")!,
+      attractionIndex: 1,
+      imageSrc: "/images/landmarks/dosariyah-castle.jpg",
+      objectPosition: "50% 42%",
+      badge: { ar: "صورة حقيقية • هيئة التراث", en: "Real Photo • Heritage Comm." },
+      imageAlt: {
+        ar: "صورة حقيقية لقلعة الدوسرية التاريخية في مدينة جيزان — هيئة التراث",
+        en: "Real photograph of historic Dosariyah Castle in Jizan — Heritage Commission (CC BY-SA 4.0)",
+      },
+    },
+    {
+      gov: GOVERNORATES.find((g) => g.id === "farasan-islands")!,
+      attractionIndex: 0,
+      imageSrc: "/images/landmarks/farasan-qandal.jpg",
+      objectPosition: "50% 50%",
+      badge: { ar: "صورة حقيقية • واس", en: "Real Photo • SPA" },
+      imageAlt: {
+        ar: "صورة جوية حقيقية لقارب يبحر بين ممرات أشجار القرم في غابة القندل بجزر فرسان — وكالة الأنباء السعودية",
+        en: "Real aerial photograph of a boat sailing through Al-Qandal Mangrove Forest in Farasan Islands — Saudi Press Agency (CC BY-SA 4.0)",
+      },
+    },
   ];
 
   const ArrowIcon = locale === "ar" ? ChevronLeft : ChevronRight;
@@ -610,10 +677,10 @@ export function OfficialJazanHome({
           </div>
 
           <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-            {signatureAttractions.map((gov) => {
-              const region = REGIONS.find((r) => r.id === gov.regionId)!;
+            {signatureAttractions.map((entry) => {
+              const { gov, attractionIndex, imageSrc, objectPosition, badge, imageAlt } = entry;
               const isAlSharifFortCard = gov.id === "samtah";
-              const attr = gov.attractions[0];
+              const attr = gov.attractions[attractionIndex] ?? gov.attractions[0];
               const cardId = isAlSharifFortCard
                 ? SAMTAH_AL_SHARIF_FORT.id
                 : attr.id;
@@ -630,14 +697,6 @@ export function OfficialJazanHome({
                   ? SAMTAH_AL_SHARIF_FORT.descriptionAr
                   : SAMTAH_AL_SHARIF_FORT.descriptionEn
                 : attr.summary[locale];
-              const cardImage = isAlSharifFortCard
-                ? "/images/governorates/samtah-hero.jpg"
-                : region.heroImage;
-              const cardImageAlt = isAlSharifFortCard
-                ? locale === "ar"
-                  ? "صورة فنية توضيحية معالجة مستلهمة من واجهة حصن الشريف الأثري بصامطة"
-                  : "Artistically edited illustrative visual inspired by Al-Sharif Historic Fort in Samtah"
-                : attr.name[locale];
 
               return (
                 <button
@@ -652,30 +711,28 @@ export function OfficialJazanHome({
                   }
                   className="group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-white/12 bg-[#0A1713]/85 text-start transition duration-500 hover:-translate-y-1 hover:border-[#E5B869]/65 hover:shadow-[0_18px_48px_rgba(0,0,0,0.5)]"
                 >
-                  <div className="relative h-44 w-full overflow-hidden">
+                  <div className="relative h-48 w-full overflow-hidden">
                     <img
-                      src={cardImage}
-                      alt={cardImageAlt}
+                      src={imageSrc}
+                      alt={imageAlt[locale]}
                       loading="lazy"
                       className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
-                      style={
-                        isAlSharifFortCard
-                          ? { objectPosition: "50% 42%" }
-                          : undefined
-                      }
+                      style={{ objectPosition }}
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#0A1713] via-[#0A1713]/30 to-transparent" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#0A1713] via-[#0A1713]/20 to-transparent" />
                     <span className="absolute start-3 top-3 inline-flex items-center gap-1 rounded-full border border-[#E5B869]/40 bg-black/55 px-2.5 py-0.5 text-[10px] font-semibold text-[#F5D9A6] backdrop-blur-md">
                       <ShieldCheck className="h-3 w-3 text-emerald-300" />
                       <span>{gov.name[locale].split(" (")[0]}</span>
                     </span>
-                    {isAlSharifFortCard && (
-                      <span className="absolute end-3 top-3 rounded-full border border-amber-300/40 bg-black/65 px-2 py-0.5 text-[10px] font-medium text-amber-200 backdrop-blur-md">
-                        {locale === "ar"
-                          ? "صورة فنية توضيحية"
-                          : "Artistic illustration"}
-                      </span>
-                    )}
+                    <span
+                      className={`absolute end-3 top-3 rounded-full border px-2.5 py-0.5 text-[10px] font-medium backdrop-blur-md ${
+                        isAlSharifFortCard
+                          ? "border-amber-300/40 bg-black/65 text-amber-200"
+                          : "border-emerald-300/35 bg-black/60 text-emerald-100"
+                      }`}
+                    >
+                      {badge[locale]}
+                    </span>
                   </div>
 
                   <div className="flex flex-1 flex-col justify-between p-5">
