@@ -249,8 +249,8 @@ export const HERITAGE_CHARACTERS: HeritageCharacter[] = [
     name: { ar: "بدر — صياد فرسان", en: "Badr — Farasan Fisherman" },
     role: { ar: "صياد السواحل والقوارب التراثية", en: "Cast-Net Fisherman of the Archipelago" },
     attireNotes: {
-      ar: "قميص قطني أبيض وإزار بحري تقليدي مخطط بالأخضر والأبيض وعصابة رأس خفيفة، يرمي شباك الصيد اليدوية من مقدمة قارب خشبي تراثي",
-      en: "White cotton tee, traditional green-and-white plaid maritime izaar, and light headband, casting a traditional fishing net from the bow of a wooden Red Sea dhow",
+      ar: "قميص قطني أبيض وإزار بحري تقليدي مخطط بالأخضر والأبيض، يرمي شباك الصيد اليدوية من مقدمة قارب خشبي تراثي",
+      en: "White cotton tee and traditional green-and-white plaid maritime izaar, casting a traditional fishing net from the bow of a wooden Red Sea dhow",
     },
     greeting: {
       ar: "حياكم الله في جزر فرسان! مع نسيم الأصيل نرمي الشباك ونبحر بين الشعاب الفيروزية.",
@@ -260,7 +260,7 @@ export const HERITAGE_CHARACTERS: HeritageCharacter[] = [
       ar: "يُبحر بدر على قارب صيد خشبي تقليدي في مياه أرخبيل فرسان الصافية، متوارثاً مهارة رمي الشباك وحكايات البحر والغوص ومواسم الصيد الأصيلة في البحر الأحمر.",
       en: "Aboard a traditional wooden fishing boat in the clear lagoons of the Farasan archipelago, Badr carries forward generations of Red Sea net-casting craft and island seafaring traditions.",
     },
-    image: "/images/char-farasan-fisherman.jpg",
+    image: "/images/char-farasan-fisherman.jpg?v=2",
     interactiveFact: {
       ar: "يُعرف الصيد بالشباك اليدوية والقوارب الخشبية التقليدية كجزء أصيل من التراث البحري لجزر فرسان، إلى جانب مواسم الصيد البحري العريقة مثل موسم الحريد.",
       en: "Traditional cast-net fishing and wooden Red Sea dhows are living hallmarks of Farasan maritime heritage, alongside historic seasonal traditions such as the Al-Hareed festival.",
