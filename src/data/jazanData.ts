@@ -55,11 +55,19 @@ export interface RegionInfo {
   particleType: "coffee" | "jasmine" | "seashells" | "underwater";
   accentColor: string;
   secondaryColor: string;
-  characterId?: "mountain-boy" | "tihama-girl" | "coastal-child";
+  characterId?:
+    | "mountain-boy"
+    | "tihama-girl"
+    | "coastal-child"
+    | "farasan-fisherman";
 }
 
 export interface HeritageCharacter {
-  id: "mountain-boy" | "tihama-girl" | "coastal-child";
+  id:
+    | "mountain-boy"
+    | "tihama-girl"
+    | "coastal-child"
+    | "farasan-fisherman";
   regionId: RegionId;
   name: BilingualText;
   role: BilingualText;
@@ -161,6 +169,7 @@ export const REGIONS: RegionInfo[] = [
     particleType: "underwater",
     accentColor: "#0EA5B7",
     secondaryColor: "#E06D53",
+    characterId: "farasan-fisherman",
   },
 ];
 
@@ -217,21 +226,44 @@ export const HERITAGE_CHARACTERS: HeritageCharacter[] = [
     name: { ar: "ريان — طفل الساحل", en: "Rayan — Coastal Child" },
     role: { ar: "جامع أصداف البحر الأحمر", en: "Collector of Red Sea Seashells" },
     attireNotes: {
-      ar: "زي ساحلي قطني خفيف مريح دون عمامة، حاملاً أصداف البحر الأحمر اللؤلؤية بيديه",
-      en: "Breezy cotton coastal tunic, bareheaded without any turban or headwrap, cradling luminous Red Sea seashells",
+      ar: "قميص قطني أبيض خفيف وإزار ساحلي تقليدي مخطط بالأخضر والأبيض وعصابة قماشية خفيفة، يجمع أصداف البحر الأحمر في سلة سعف منسوجة",
+      en: "Light white cotton tee, traditional green-and-white plaid woven coastal izaar, and light cloth headband, gathering Red Sea seashells into a handwoven palm basket",
     },
     greeting: {
       ar: "انظروا إلى هذه الأصداف! البحر الأحمر يهدي شواطئ جازان كنوزاً جديدة مع كل موجة.",
       en: "Look closely at these shells! Every gentle tide along Jazan's coast brings new treasures from the Red Sea.",
     },
     story: {
-      ar: "يتجول ريان حافي القدمين على رمال شواطئ جيزان وبيش والدرب، يصغي لصوت الأمواج ويجمع الأصداف الطبيعية مشيراً نحو الأفق حيث تلوح جزر فرسان الفيروزية.",
-      en: "Barefoot along the golden shorelines of Jizan, Baish, and Al-Darb, Rayan gathers natural seashells and points toward the turquoise horizon of the Farasan Islands.",
+      ar: "يتجول ريان حافي القدمين على رمال شواطئ جيزان وبيش والدرب، يصغي لصوت الأمواج ويجمع الأصداف الطبيعية في سلة السعف مشيراً نحو الأفق حيث تلوح جزر فرسان الفيروزية.",
+      en: "Barefoot along the golden shorelines of Jizan, Baish, and Al-Darb, Rayan gathers natural seashells into a woven palm basket and looks toward the turquoise horizon of the Farasan Islands.",
     },
-    image: "/images/char-coastal-child.jpg",
+    image: "/images/char-coastal-child.jpg?v=2",
     interactiveFact: {
       ar: "يتمتع ساحل جازان بتنوع بحري فريد يمتد لأكثر من ٢٠٠ كيلومتر على البحر الأحمر، تحفّه غابات القرم (المانغروف) وجزر مرجانية خلابة.",
       en: "Jazan's Red Sea shoreline spans over 200 km of rich marine ecosystems bordered by mangrove nurseries and pristine coral archipelagos.",
+    },
+  },
+  {
+    id: "farasan-fisherman",
+    regionId: "farasan",
+    name: { ar: "بدر — صياد فرسان", en: "Badr — Farasan Fisherman" },
+    role: { ar: "صياد السواحل والقوارب التراثية", en: "Cast-Net Fisherman of the Archipelago" },
+    attireNotes: {
+      ar: "قميص قطني أبيض وإزار بحري تقليدي مخطط بالأخضر والأبيض وعصابة رأس خفيفة، يرمي شباك الصيد اليدوية من مقدمة قارب خشبي تراثي",
+      en: "White cotton tee, traditional green-and-white plaid maritime izaar, and light headband, casting a traditional fishing net from the bow of a wooden Red Sea dhow",
+    },
+    greeting: {
+      ar: "حياكم الله في جزر فرسان! مع نسيم الأصيل نرمي الشباك ونبحر بين الشعاب الفيروزية.",
+      en: "Welcome to the Farasan Islands! At golden hour we cast our nets across turquoise coral waters.",
+    },
+    story: {
+      ar: "يُبحر بدر على قارب صيد خشبي تقليدي في مياه أرخبيل فرسان الصافية، متوارثاً مهارة رمي الشباك وحكايات البحر والغوص ومواسم الصيد الأصيلة في البحر الأحمر.",
+      en: "Aboard a traditional wooden fishing boat in the clear lagoons of the Farasan archipelago, Badr carries forward generations of Red Sea net-casting craft and island seafaring traditions.",
+    },
+    image: "/images/char-farasan-fisherman.jpg",
+    interactiveFact: {
+      ar: "يُعرف الصيد بالشباك اليدوية والقوارب الخشبية التقليدية كجزء أصيل من التراث البحري لجزر فرسان، إلى جانب مواسم الصيد البحري العريقة مثل موسم الحريد.",
+      en: "Traditional cast-net fishing and wooden Red Sea dhows are living hallmarks of Farasan maritime heritage, alongside historic seasonal traditions such as the Al-Hareed festival.",
     },
   },
 ];

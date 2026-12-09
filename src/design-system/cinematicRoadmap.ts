@@ -69,7 +69,8 @@ export const HERITAGE_CHARACTER_SLOTS: HeritageCharacterSlot[] = [
   {
     id: "farasan-guide",
     regionId: "farasan",
-    status: "reserved_future",
+    status: "active",
+    stillImageSrc: "/images/char-farasan-fisherman.jpg",
   },
 ];
 

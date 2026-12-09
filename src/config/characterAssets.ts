@@ -10,7 +10,11 @@
  * See `public/assets/characters/README.md` for framing, scale, and alpha guidelines.
  */
 
-export type CharacterAssetId = "mountain-boy" | "tihama-girl" | "coastal-child";
+export type CharacterAssetId =
+  | "mountain-boy"
+  | "tihama-girl"
+  | "coastal-child"
+  | "farasan-fisherman";
 
 export interface CharacterAssetConfig {
   id: CharacterAssetId;
@@ -75,15 +79,30 @@ export const CHARACTER_ASSET_LIBRARY: Record<
     id: "coastal-child",
     fullBodySrc: "/assets/characters/full-body/coastal-child.png",
     portraitSrc: "/images/char-coastal-child.jpg",
-    recommendedSpec: "1000x1600px transparent PNG or WebP, bareheaded, feet aligned to bottom 4%",
-    isGeneratedPlaceholder: true,
+    recommendedSpec: "1000x1600px transparent PNG or WebP, feet aligned to bottom 4%",
+    isGeneratedPlaceholder: false,
     anchorOffsetY: 0,
     groundShadowClass: "w-44 sm:w-56",
     heightClass: "h-[50vh] sm:h-[62vh] lg:h-[76vh] max-h-[740px]",
     breathDurationSec: 5.4,
     alt: {
-      ar: "ريان — فتى الساحل دون عمامة بالقميص الأبيض المرفوع الأكمام والإزار الساحلي الكاروهات الأزرق والأبيض والصندل الجلدي، حاملاً أصداف البحر الأحمر",
-      en: "Rayan — Bareheaded coastal boy without a turban in rolled-sleeve white shirt, blue-and-white plaid woven coastal izaar, leather sandals, holding Red Sea seashells",
+      ar: "ريان — فتى الساحل بالقميص القطني الأبيض والإزار الساحلي المخطط بالأخضر والأبيض وعصابة الرأس الخفيفة يجمع أصداف البحر الأحمر في سلة السعف على الشاطئ",
+      en: "Rayan — Coastal boy in white cotton tee, traditional green-and-white plaid coastal izaar, and light headband gathering Red Sea seashells into a woven palm basket on the shore",
+    },
+  },
+  "farasan-fisherman": {
+    id: "farasan-fisherman",
+    fullBodySrc: "/images/char-farasan-fisherman.jpg",
+    portraitSrc: "/images/char-farasan-fisherman.jpg",
+    recommendedSpec: "3:4 high-resolution maritime portrait",
+    isGeneratedPlaceholder: false,
+    anchorOffsetY: 0,
+    groundShadowClass: "w-48 sm:w-60",
+    heightClass: "h-[52vh] sm:h-[64vh] lg:h-[78vh] max-h-[760px]",
+    breathDurationSec: 5.8,
+    alt: {
+      ar: "بدر — صياد جزر فرسان يرمي شبكة الصيد اليدوية من مقدمة قارب خشبي تراثي في البحر الأحمر عند الغروب",
+      en: "Badr — Farasan Islands fisherman casting a traditional fishing net from the bow of a wooden Red Sea boat at sunset",
     },
   },
 };
