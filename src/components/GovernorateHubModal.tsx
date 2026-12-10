@@ -221,8 +221,8 @@ function ServiceFacilityCard({
           </div>
         )}
 
-        <div className="mt-3 rounded-xl border border-amber-400/25 bg-amber-500/[0.08] p-3 text-[11px] leading-relaxed text-amber-100">
-          <strong className="text-amber-300">
+        <div className="mt-3 rounded-xl border border-red-500/40 bg-red-950/35 p-3 text-[11px] leading-relaxed text-red-100">
+          <strong className="text-red-400">
             {locale === "ar" ? "تنبيه الحالة التشغيلية: " : "Operations Notice: "}
           </strong>
           {facility.currentStatusNote[locale]}
@@ -861,8 +861,8 @@ export function GovernorateHubModal({
                               </p>
 
                               {isRestricted && (
-                                <div className="mt-2.5 inline-flex items-center gap-1 rounded-lg border border-amber-400/35 bg-amber-500/12 px-2 py-1 text-[10px] font-semibold text-amber-200">
-                                  <AlertTriangle className="h-3 w-3 shrink-0" />
+                                <div className="mt-2.5 inline-flex items-center gap-1 rounded-lg border border-red-500/45 bg-red-950/55 px-2 py-1 text-[10px] font-semibold text-red-200">
+                                  <AlertTriangle className="h-3 w-3 shrink-0 text-red-400" />
                                   <span>
                                     {locale === "ar"
                                       ? "حماية أثرية — إتاحة الزيارة غير مؤكدة"
@@ -1137,9 +1137,9 @@ export function GovernorateHubModal({
 
                     {/* Strictly Separated Historically-Mentioned / Pending Operational Facilities */}
                     {pendingFacilities.length > 0 && (
-                      <div className="space-y-3 rounded-2xl border border-amber-400/25 bg-amber-500/[0.06] p-5">
-                        <div className="flex items-center gap-2 text-xs font-bold text-amber-200">
-                          <AlertTriangle className="h-4 w-4 shrink-0 text-amber-300" />
+                      <div className="space-y-3 rounded-2xl border border-red-500/40 bg-red-950/30 p-5">
+                        <div className="flex items-center gap-2 text-xs font-bold text-red-200">
+                          <AlertTriangle className="h-4 w-4 shrink-0 text-red-400" />
                           <span>
                             {locale === "ar"
                               ? "سجلات مذكورة في تقارير سابقة — لا تُعرض كمنشآت عاملة قبل التحقق من الدليل الرسمي:"
@@ -1345,27 +1345,27 @@ export function GovernorateHubModal({
                           )}
                         </section>
 
-                        {/* Warnings & Safety Alerts (Required) */}
+                        {/* Warnings & Safety Alerts (Red Visual Emphasis) */}
                         <section
                           aria-label={
                             locale === "ar"
                               ? "التحذيرات وتنبيهات السلامة"
                               : "Warnings & Safety Alerts"
                           }
-                          className="rounded-2xl border border-amber-400/40 bg-amber-500/10 p-5"
+                          className="rounded-2xl border border-red-500/55 bg-red-950/45 p-5 shadow-[0_8px_28px_rgba(220,38,38,0.16)]"
                         >
-                          <div className="flex items-center gap-2 text-sm font-bold text-amber-300">
-                            <AlertTriangle className="h-4 w-4 shrink-0" />
+                          <div className="flex items-center gap-2 text-sm font-bold text-red-400">
+                            <AlertTriangle className="h-4 w-4 shrink-0 text-red-400" />
                             <span>
                               {locale === "ar"
                                 ? "التحذيرات وتنبيهات السلامة"
                                 : "Warnings & Safety Alerts"}
                             </span>
                           </div>
-                          <ul className="mt-2.5 space-y-2 text-xs leading-relaxed text-amber-100/95">
+                          <ul className="mt-2.5 space-y-2 text-xs leading-relaxed text-red-100">
                             {landmark.safetyWarnings.map((warn, idx) => (
                               <li key={idx} className="flex items-start gap-2">
-                                <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-amber-300" />
+                                <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-red-400" />
                                 <span>{warn[locale]}</span>
                               </li>
                             ))}
