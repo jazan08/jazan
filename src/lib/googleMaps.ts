@@ -79,3 +79,29 @@ export function googleMapsIndicativeSearch(rawQuery: string): string {
     deduped.join("، ")
   )}`;
 }
+
+/**
+ * Official Google Maps URLs Shortlist generator (`map_action=shortlist`).
+ * Opens Google Maps directly with ONLY geographically verified Place IDs
+ * (up to Google's maximum of 20 Place IDs and <= 2,048 total URL characters).
+ */
+export function googleMapsShortlist(placeIds: string[]): string {
+  const baseUrl =
+    "https://www.google.com/maps/@?api=1&map_action=shortlist&place_ids=";
+  const maxUrlLength = 2048;
+  const uniqueIds = Array.from(
+    new Set(placeIds.map((id) => id.trim()).filter(Boolean))
+  ).slice(0, 20);
+
+  if (uniqueIds.length === 0) return "";
+
+  const accepted: string[] = [];
+  for (const id of uniqueIds) {
+    const encoded = encodeURIComponent(id);
+    const candidate = `${baseUrl}${[...accepted, encoded].join(",")}`;
+    if (candidate.length > maxUrlLength) break;
+    accepted.push(encoded);
+  }
+
+  return accepted.length > 0 ? `${baseUrl}${accepted.join(",")}` : "";
+}

@@ -6,7 +6,7 @@ import {
   REGIONS,
   RegionId,
 } from "@/data/jazanData";
-import { GeoPoint, calculateDistanceKm } from "@/lib/geoBoundaries";
+import { GeoPoint, calculateDistanceKm } from "@/lib/geoMath";
 import {
   SAMTAH_VERIFIED_DATA,
   SamtahPublicListing,

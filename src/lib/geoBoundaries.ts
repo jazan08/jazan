@@ -1,44 +1,42 @@
+import rawBoundaries from "@/data/jazanGovernorateBoundaries.geojson.json";
+import {
+  AdministrativeGeometry,
+  BoundingBox,
+  GeoPoint,
+  calculateDistanceKm,
+  isPointInPolygon,
+  isPointInRing,
+} from "@/lib/geoMath";
+
+export type {
+  AdministrativeGeometry,
+  BoundingBox,
+  GeoJsonLinearRing,
+  GeoJsonMultiPolygonGeometry,
+  GeoJsonPolygonGeometry,
+  GeoPoint,
+} from "@/lib/geoMath";
+export { calculateDistanceKm, isPointInPolygon, isPointInRing };
+
 /**
  * Administrative Boundaries & Point-in-Polygon Verification Engine
  * ----------------------------------------------------------------
- * Prepared to ingest official GeoJSON administrative boundaries for all
- * Jazan Region governorates (e.g., from GASGI / Ministry of Interior).
- *
- * Strictly distinguishes:
- *  - Locations verified INSIDE official governorate boundaries
- *  - Locations verified NEARBY (outside administrative borders)
- *  - Unverified / pending official GeoJSON boundaries
+ * Backed by official ADM2 GeoJSON polygons for all 17 Jazan governorates
+ * (geoBoundaries gbOpen SAU ADM2 — OpenStreetMap administrative boundaries,
+ * CC BY-SA 2.0). Zero approximate/hand-drawn boundaries.
  */
-
-export interface GeoPoint {
-  lat: number;
-  lng: number;
-}
-
-/** Standard GeoJSON ring: array of [lng, lat] pairs */
-export type GeoJsonLinearRing = [number, number][];
-
-export interface GeoJsonPolygonGeometry {
-  type: "Polygon";
-  coordinates: GeoJsonLinearRing[];
-}
-
-export interface GeoJsonMultiPolygonGeometry {
-  type: "MultiPolygon";
-  coordinates: GeoJsonLinearRing[][];
-}
-
-export type AdministrativeGeometry =
-  | GeoJsonPolygonGeometry
-  | GeoJsonMultiPolygonGeometry;
 
 export interface AdministrativeBoundary {
   governorateId: string;
   officialNameAr: string;
   officialNameEn: string;
-  /** Official GeoJSON geometry — null until official authoritative shapefile/GeoJSON is imported */
-  geometry: AdministrativeGeometry | null;
+  sourceShapeName: string;
+  shapeID: string;
+  bbox: BoundingBox;
+  vertexCount: number;
+  geometry: AdministrativeGeometry;
   source: string;
+  license: string;
   verificationStatus: "verified_official_geojson" | "pending_official_geojson";
   lastUpdated: string;
 }
@@ -48,51 +46,40 @@ export type BoundaryContainmentStatus =
   | "nearby_outside_governorate"
   | "boundary_pending_geojson";
 
-/**
- * Ray-casting Point-in-Polygon check against a single GeoJSON linear ring ([lng, lat]).
- */
-export function isPointInRing(
-  point: GeoPoint,
-  ring: GeoJsonLinearRing
-): boolean {
-  let inside = false;
-  const x = point.lng;
-  const y = point.lat;
-
-  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
-    const xi = ring[i][0];
-    const yi = ring[i][1];
-    const xj = ring[j][0];
-    const yj = ring[j][1];
-
-    const intersect =
-      yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi + 1e-12) + xi;
-    if (intersect) inside = !inside;
-  }
-
-  return inside;
+interface RawBoundaryFeature {
+  type: "Feature";
+  properties: {
+    governorateId: string;
+    officialNameAr: string;
+    officialNameEn: string;
+    sourceShapeName: string;
+    shapeID: string;
+    shapeISO: string;
+    bbox: BoundingBox;
+    vertexCount: number;
+  };
+  geometry: AdministrativeGeometry;
 }
 
-/**
- * Checks whether a geographic coordinate lies inside a GeoJSON Polygon
- * (accounting for outer shell and any interior holes).
- */
-export function isPointInPolygon(
-  point: GeoPoint,
-  polygonRings: GeoJsonLinearRing[]
-): boolean {
-  if (polygonRings.length === 0) return false;
-  // Must be inside outer ring
-  if (!isPointInRing(point, polygonRings[0])) return false;
-  // Must NOT be inside any inner hole rings
-  for (let i = 1; i < polygonRings.length; i++) {
-    if (isPointInRing(point, polygonRings[i])) return false;
-  }
-  return true;
+interface RawBoundaryCollection {
+  type: "FeatureCollection";
+  metadata: {
+    source: string;
+    license: string;
+    boundaryYearRepresented: number;
+    extractedAt: string;
+    governorateCount: number;
+  };
+  features: RawBoundaryFeature[];
 }
 
+const boundaryCollection = rawBoundaries as unknown as RawBoundaryCollection;
+
+export const BOUNDARIES_DATASET_METADATA = boundaryCollection.metadata;
+
 /**
- * Evaluates Point-in-Polygon containment for Polygon or MultiPolygon administrative boundaries.
+ * Evaluates exact Point-in-Polygon containment for Polygon or MultiPolygon
+ * administrative boundaries, using a fast bounding-box pre-filter first.
  */
 export function isPointInsideAdministrativeBoundary(
   point: GeoPoint,
@@ -100,6 +87,16 @@ export function isPointInsideAdministrativeBoundary(
 ): BoundaryContainmentStatus {
   if (!boundary.geometry) {
     return "boundary_pending_geojson";
+  }
+
+  const { minLat, maxLat, minLng, maxLng } = boundary.bbox;
+  if (
+    point.lat < minLat ||
+    point.lat > maxLat ||
+    point.lng < minLng ||
+    point.lng > maxLng
+  ) {
+    return "nearby_outside_governorate";
   }
 
   if (boundary.geometry.type === "Polygon") {
@@ -117,37 +114,64 @@ export function isPointInsideAdministrativeBoundary(
 }
 
 /**
- * Great-circle Haversine distance in kilometers between two exact points.
- * Used ONLY when the visitor explicitly grants Geolocation permission AND
- * the attraction has verified exact coordinates.
+ * Finds which Jazan governorate polygon contains a given coordinate (if any).
  */
-export function calculateDistanceKm(a: GeoPoint, b: GeoPoint): number {
-  const R = 6371;
-  const toRad = (deg: number) => (deg * Math.PI) / 180;
-  const dLat = toRad(b.lat - a.lat);
-  const dLng = toRad(b.lng - a.lng);
-  const sinLat = Math.sin(dLat / 2);
-  const sinLng = Math.sin(dLng / 2);
-  const h =
-    sinLat * sinLat +
-    Math.cos(toRad(a.lat)) * Math.cos(toRad(b.lat)) * sinLng * sinLng;
-  return 2 * R * Math.atan2(Math.sqrt(h), Math.sqrt(1 - h));
+export function findContainingGovernorateId(point: GeoPoint): string | null {
+  for (const boundary of Object.values(ADMINISTRATIVE_BOUNDARIES)) {
+    if (
+      isPointInsideAdministrativeBoundary(point, boundary) ===
+      "inside_governorate"
+    ) {
+      return boundary.governorateId;
+    }
+  }
+  return null;
 }
 
 /**
- * Registry of Administrative Boundaries for Jazan Governorates.
- * Official GeoJSON polygons from authoritative Saudi mapping agencies (GASGI)
- * can be dropped directly into `geometry` without changing UI code.
+ * Registry of all 17 verified Jazan Governorate GeoJSON Administrative Boundaries.
  */
 export const ADMINISTRATIVE_BOUNDARIES: Record<string, AdministrativeBoundary> =
-  {
-    samtah: {
-      governorateId: "samtah",
-      officialNameAr: "محافظة صامطة",
-      officialNameEn: "Samtah Governorate",
-      geometry: null,
-      source: "بانتظار استيراد ملف الحدود الإدارية الرسمي (GeoJSON — الهيئة العامة للمساحة والمعلومات الجيومكانية)",
-      verificationStatus: "pending_official_geojson",
-      lastUpdated: "2026-12-08",
+  boundaryCollection.features.reduce<Record<string, AdministrativeBoundary>>(
+    (acc, feature) => {
+      const p = feature.properties;
+      acc[p.governorateId] = {
+        governorateId: p.governorateId,
+        officialNameAr: p.officialNameAr,
+        officialNameEn: p.officialNameEn,
+        sourceShapeName: p.sourceShapeName,
+        shapeID: p.shapeID,
+        bbox: p.bbox,
+        vertexCount: p.vertexCount,
+        geometry: feature.geometry,
+        source: boundaryCollection.metadata.source,
+        license: boundaryCollection.metadata.license,
+        verificationStatus: "verified_official_geojson",
+        lastUpdated: boundaryCollection.metadata.extractedAt,
+      };
+      return acc;
+    },
+    {}
+  );
+
+/**
+ * Returns the exact bounding rectangle derived from a governorate's verified
+ * GeoJSON polygon for Google Places API `locationRestriction.rectangle`.
+ */
+export function getPlacesLocationRestrictionRectangle(governorateId: string): {
+  low: { latitude: number; longitude: number };
+  high: { latitude: number; longitude: number };
+} | null {
+  const boundary = ADMINISTRATIVE_BOUNDARIES[governorateId];
+  if (!boundary) return null;
+  return {
+    low: {
+      latitude: boundary.bbox.minLat,
+      longitude: boundary.bbox.minLng,
+    },
+    high: {
+      latitude: boundary.bbox.maxLat,
+      longitude: boundary.bbox.maxLng,
     },
   };
+}
