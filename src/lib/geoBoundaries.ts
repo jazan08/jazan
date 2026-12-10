@@ -153,25 +153,3 @@ export const ADMINISTRATIVE_BOUNDARIES: Record<string, AdministrativeBoundary> =
     },
     {}
   );
-
-/**
- * Returns the exact bounding rectangle derived from a governorate's verified
- * GeoJSON polygon for Google Places API `locationRestriction.rectangle`.
- */
-export function getPlacesLocationRestrictionRectangle(governorateId: string): {
-  low: { latitude: number; longitude: number };
-  high: { latitude: number; longitude: number };
-} | null {
-  const boundary = ADMINISTRATIVE_BOUNDARIES[governorateId];
-  if (!boundary) return null;
-  return {
-    low: {
-      latitude: boundary.bbox.minLat,
-      longitude: boundary.bbox.minLng,
-    },
-    high: {
-      latitude: boundary.bbox.maxLat,
-      longitude: boundary.bbox.maxLng,
-    },
-  };
-}

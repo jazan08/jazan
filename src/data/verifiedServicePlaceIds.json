@@ -1,0 +1,184 @@
+{
+  "$schemaNote": "100% Free Pre-Verified Google Place IDs Registry for all 17 Jazan Governorates x 8 Service Categories. Zero API keys, zero billing, zero paid calls. Every entry added here MUST contain a verified Google Place ID (ChIJ...) and exact coordinates (lat, lng); entries outside the governorate's official ADM2 GeoJSON polygon are automatically rejected by Point-in-Polygon validation before generating Google Maps Shortlist URLs.",
+  "entryFormat": {
+    "placeId": "Verified Google Place ID (e.g. from free Google Place ID Finder)",
+    "nameAr": "الاسم الرسمي للمنشأة بالعربية",
+    "nameEn": "Official facility name in English",
+    "lat": 17.1525,
+    "lng": 42.6251,
+    "source": "Official ministry/municipality or Google Maps verification reference",
+    "verifiedAt": "YYYY-MM-DD"
+  },
+  "governorates": {
+    "abu-arish": {
+      "hospitals": [],
+      "health-centers": [],
+      "hotels": [],
+      "restaurants": [],
+      "cafes": [],
+      "markets": [],
+      "pharmacies": [],
+      "fuel-stations": []
+    },
+    "ahad-al-masarihah": {
+      "hospitals": [],
+      "health-centers": [],
+      "hotels": [],
+      "restaurants": [],
+      "cafes": [],
+      "markets": [],
+      "pharmacies": [],
+      "fuel-stations": []
+    },
+    "al-aridah": {
+      "hospitals": [],
+      "health-centers": [],
+      "hotels": [],
+      "restaurants": [],
+      "cafes": [],
+      "markets": [],
+      "pharmacies": [],
+      "fuel-stations": []
+    },
+    "al-darb": {
+      "hospitals": [],
+      "health-centers": [],
+      "hotels": [],
+      "restaurants": [],
+      "cafes": [],
+      "markets": [],
+      "pharmacies": [],
+      "fuel-stations": []
+    },
+    "al-dayer": {
+      "hospitals": [],
+      "health-centers": [],
+      "hotels": [],
+      "restaurants": [],
+      "cafes": [],
+      "markets": [],
+      "pharmacies": [],
+      "fuel-stations": []
+    },
+    "al-eidabi": {
+      "hospitals": [],
+      "health-centers": [],
+      "hotels": [],
+      "restaurants": [],
+      "cafes": [],
+      "markets": [],
+      "pharmacies": [],
+      "fuel-stations": []
+    },
+    "al-harth": {
+      "hospitals": [],
+      "health-centers": [],
+      "hotels": [],
+      "restaurants": [],
+      "cafes": [],
+      "markets": [],
+      "pharmacies": [],
+      "fuel-stations": []
+    },
+    "al-rayth": {
+      "hospitals": [],
+      "health-centers": [],
+      "hotels": [],
+      "restaurants": [],
+      "cafes": [],
+      "markets": [],
+      "pharmacies": [],
+      "fuel-stations": []
+    },
+    "al-tuwal": {
+      "hospitals": [],
+      "health-centers": [],
+      "hotels": [],
+      "restaurants": [],
+      "cafes": [],
+      "markets": [],
+      "pharmacies": [],
+      "fuel-stations": []
+    },
+    "baish": {
+      "hospitals": [],
+      "health-centers": [],
+      "hotels": [],
+      "restaurants": [],
+      "cafes": [],
+      "markets": [],
+      "pharmacies": [],
+      "fuel-stations": []
+    },
+    "damad": {
+      "hospitals": [],
+      "health-centers": [],
+      "hotels": [],
+      "restaurants": [],
+      "cafes": [],
+      "markets": [],
+      "pharmacies": [],
+      "fuel-stations": []
+    },
+    "farasan-islands": {
+      "hospitals": [],
+      "health-centers": [],
+      "hotels": [],
+      "restaurants": [],
+      "cafes": [],
+      "markets": [],
+      "pharmacies": [],
+      "fuel-stations": []
+    },
+    "fayfa": {
+      "hospitals": [],
+      "health-centers": [],
+      "hotels": [],
+      "restaurants": [],
+      "cafes": [],
+      "markets": [],
+      "pharmacies": [],
+      "fuel-stations": []
+    },
+    "harub": {
+      "hospitals": [],
+      "health-centers": [],
+      "hotels": [],
+      "restaurants": [],
+      "cafes": [],
+      "markets": [],
+      "pharmacies": [],
+      "fuel-stations": []
+    },
+    "jizan": {
+      "hospitals": [],
+      "health-centers": [],
+      "hotels": [],
+      "restaurants": [],
+      "cafes": [],
+      "markets": [],
+      "pharmacies": [],
+      "fuel-stations": []
+    },
+    "sabya": {
+      "hospitals": [],
+      "health-centers": [],
+      "hotels": [],
+      "restaurants": [],
+      "cafes": [],
+      "markets": [],
+      "pharmacies": [],
+      "fuel-stations": []
+    },
+    "samtah": {
+      "hospitals": [],
+      "health-centers": [],
+      "hotels": [],
+      "restaurants": [],
+      "cafes": [],
+      "markets": [],
+      "pharmacies": [],
+      "fuel-stations": []
+    }
+  }
+}

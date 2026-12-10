@@ -137,28 +137,54 @@ export function GovernorateHubModal({
   const [geoStatus, setGeoStatus] = useState<
     "idle" | "requesting" | "granted" | "denied" | "unsupported"
   >("idle");
-  const [placesApiReady, setPlacesApiReady] = useState<boolean | null>(null);
-  const [serviceStatusNotice, setServiceStatusNotice] = useState<{
-    tone: "info" | "error";
-    text: string;
-  } | null>(null);
+  const [resolvedServices, setResolvedServices] = useState<
+    Record<
+      ServiceCategoryId,
+      {
+        mode: "verified_shortlist" | "advisory_search";
+        url: string;
+        verifiedInsideCount: number;
+        advisoryNoteAr: string;
+        advisoryNoteEn: string;
+      }
+    > | null
+  >(null);
 
   const scrollContainerRef = useRef<HTMLDivElement | null>(null);
 
-  // Lightweight status probe to check if GOOGLE_PLACES_API_KEY is active on the server
+  // Load 100% free local service link resolution (pre-verified GeoJSON Shortlist or free advisory search)
   useEffect(() => {
     if (!governorate) return;
     let active = true;
-    setServiceStatusNotice(null);
-    fetch("/api/governorate-services?mode=status")
+    setResolvedServices(null);
+    fetch(
+      `/api/governorate-services?governorateId=${encodeURIComponent(
+        governorate.id
+      )}`
+    )
       .then((res) => (res.ok ? res.json() : null))
-      .then((data: { placesApiConfigured?: boolean } | null) => {
-        if (active && data) {
-          setPlacesApiReady(Boolean(data.placesApiConfigured));
+      .then(
+        (
+          data: {
+            services?: Record<
+              ServiceCategoryId,
+              {
+                mode: "verified_shortlist" | "advisory_search";
+                url: string;
+                verifiedInsideCount: number;
+                advisoryNoteAr: string;
+                advisoryNoteEn: string;
+              }
+            >;
+          } | null
+        ) => {
+          if (active && data?.services) {
+            setResolvedServices(data.services);
+          }
         }
-      })
+      )
       .catch(() => {
-        if (active) setPlacesApiReady(false);
+        if (active) setResolvedServices(null);
       });
     return () => {
       active = false;
@@ -226,65 +252,19 @@ export function GovernorateHubModal({
       ? "جزر فرسان"
       : `محافظة ${profile.shortNameAr}`;
 
-  const buildShortlistEndpoint = (
-    serviceId: ServiceCategoryId,
-    redirect = true
-  ) =>
+  const buildServiceRedirectEndpoint = (serviceId: ServiceCategoryId) =>
     `/api/governorate-services?governorateId=${encodeURIComponent(
       profile.governorateId
-    )}&serviceId=${encodeURIComponent(serviceId)}${
-      redirect ? "&redirect=1" : ""
-    }`;
+    )}&serviceId=${encodeURIComponent(serviceId)}&redirect=1`;
 
-  const handleServiceCardClick = async (
-    e: React.MouseEvent<HTMLAnchorElement>,
-    serviceId: ServiceCategoryId
-  ) => {
-    // When Places API key is configured on the server, let the native <a target="_blank">
-    // hit `/api/governorate-services?...&redirect=1` directly for instant 302 redirect
-    // to `https://www.google.com/maps/@?api=1&map_action=shortlist&place_ids=...`
-    // (zero popup blockers on desktop & native Maps app launch on mobile!).
-    if (placesApiReady === true) {
-      setServiceStatusNotice(null);
-      return;
-    }
+  const getDirectServiceUrl = (serviceId: ServiceCategoryId) =>
+    resolvedServices?.[serviceId]?.url ?? buildServiceRedirectEndpoint(serviceId);
 
-    // If Places API key is not configured yet (or still probing), check JSON status
-    // cleanly without substituting an unbounded general text search.
-    e.preventDefault();
-    try {
-      const res = await fetch(buildShortlistEndpoint(serviceId, false));
-      const data = (await res.json()) as {
-        status?: string;
-        shortlistUrl?: string;
-        messageAr?: string;
-        messageEn?: string;
-      };
-      if (data.status === "ok" && data.shortlistUrl) {
-        setPlacesApiReady(true);
-        setServiceStatusNotice(null);
-        window.open(data.shortlistUrl, "_blank", "noopener,noreferrer");
-        return;
-      }
-      setServiceStatusNotice({
-        tone: data.status === "no_verified_places_in_boundary" ? "info" : "error",
-        text:
-          locale === "ar"
-            ? data.messageAr ??
-              "يلزم تفعيل GOOGLE_PLACES_API_KEY لفتح قائمة المنشآت المصفّاة داخل حدود المحافظة عبر map_action=shortlist."
-            : data.messageEn ??
-              "GOOGLE_PLACES_API_KEY is required to fetch polygon-filtered Place IDs and open Google Maps via map_action=shortlist.",
-      });
-    } catch {
-      setServiceStatusNotice({
-        tone: "error",
-        text:
-          locale === "ar"
-            ? "تعذر الاتصال بخدمة التصفية الجغرافية؛ لا يُستخدم البحث النصي العام كبديل محصور جغرافياً."
-            : "Could not reach the geospatial filter endpoint; general text search is not used as a bounded substitute.",
-      });
-    }
-  };
+  const verifiedShortlistCategoryCount = resolvedServices
+    ? Object.values(resolvedServices).filter(
+        (s) => s.mode === "verified_shortlist"
+      ).length
+    : 0;
 
   const handleRequestUserLocation = () => {
     if (typeof navigator === "undefined" || !navigator.geolocation) {
@@ -562,35 +542,33 @@ export function GovernorateHubModal({
                           : `${profile.shortNameEn} Services`}
                       </h3>
                     </div>
-                    <span className="text-xs text-[#F8F4EC]/60">
-                      {locale === "ar"
-                        ? "فتح مباشر على خرائط Google بمنشآت مصفّاة داخل الحدود الإدارية (GeoJSON + Point-in-Polygon)"
-                        : "Direct Google Maps shortlist filtered strictly inside official GeoJSON governorate boundaries"}
+                    <span
+                      data-services-advisory-note="true"
+                      className="text-xs text-[#F8F4EC]/65"
+                    >
+                      {verifiedShortlistCategoryCount ===
+                      GOVERNORATE_SERVICE_CATEGORIES.length
+                        ? locale === "ar"
+                          ? "فتح مباشر على خرائط Google لقوائم منشآت موثقة داخل الحدود الإدارية (Shortlist)"
+                          : "Direct free Google Maps shortlist of verified facilities inside governorate boundaries"
+                        : verifiedShortlistCategoryCount > 0
+                        ? locale === "ar"
+                          ? "القوائم الموثقة تفتح عبر Shortlist داخل الحدود الإدارية، وبقية الفئات بحث مجاني استرشادي قد يشمل المناطق المجاورة"
+                          : "Verified lists open via in-boundary Shortlist; other categories use a free advisory search that may include neighboring areas"
+                        : locale === "ar"
+                        ? "بحث مجاني استرشادي عبر خرائط Google باسم المحافظة (قد يشمل المناطق المجاورة لحين استكمال قوائم Place IDs الموثقة)"
+                        : "Free advisory Google Maps search by governorate name (may include neighboring areas until verified Place IDs are added)"}
                     </span>
                   </div>
 
-                  {serviceStatusNotice && (
-                    <div
-                      role="status"
-                      data-service-status-notice="true"
-                      className={`mb-4 rounded-xl border px-4 py-3 text-xs leading-relaxed ${
-                        serviceStatusNotice.tone === "error"
-                          ? "border-red-500/45 bg-red-950/40 text-red-100"
-                          : "border-[#E5B869]/40 bg-[#E5B869]/10 text-[#F5D9A6]"
-                      }`}
-                    >
-                      {serviceStatusNotice.text}
-                    </div>
-                  )}
-
-                  {/* Responsive Grid: 2 cols Mobile, 4 cols Tablet/iPad & Desktop — Direct Polygon-Filtered Shortlist Links */}
+                  {/* Responsive Grid: 2 cols Mobile, 4 cols Tablet/iPad & Desktop — Free Direct Google Maps Links */}
                   <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                     {GOVERNORATE_SERVICE_CATEGORIES.map((service) => {
                       const Icon = SERVICE_ICONS[service.id];
-                      const shortlistEndpoint = buildShortlistEndpoint(
-                        service.id,
-                        true
-                      );
+                      const resolvedItem = resolvedServices?.[service.id];
+                      const directMapsUrl = getDirectServiceUrl(service.id);
+                      const isVerifiedShortlist =
+                        resolvedItem?.mode === "verified_shortlist";
 
                       const iconColor =
                         service.accentTone === "rose"
@@ -604,16 +582,27 @@ export function GovernorateHubModal({
                       return (
                         <a
                           key={service.id}
-                          href={shortlistEndpoint}
+                          href={directMapsUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          onClick={(e) => handleServiceCardClick(e, service.id)}
                           data-service-icon={service.id}
                           data-service-governorate={profile.governorateId}
+                          data-service-mode={resolvedItem?.mode ?? "advisory_search"}
+                          title={
+                            resolvedItem
+                              ? locale === "ar"
+                                ? resolvedItem.advisoryNoteAr
+                                : resolvedItem.advisoryNoteEn
+                              : undefined
+                          }
                           aria-label={
-                            locale === "ar"
-                              ? `${service.title.ar} داخل حدود ${governorateMapsLabelAr} — فتح عبر Google Maps Shortlist`
-                              : `${service.title.en} inside ${profile.shortNameEn} boundaries — Open Google Maps Shortlist`
+                            isVerifiedShortlist
+                              ? locale === "ar"
+                                ? `${service.title.ar} داخل حدود ${governorateMapsLabelAr} — فتح مباشر عبر Google Maps Shortlist`
+                                : `${service.title.en} inside ${profile.shortNameEn} boundaries — Open Google Maps Shortlist`
+                              : locale === "ar"
+                              ? `${service.title.ar} في ${governorateMapsLabelAr} — بحث مجاني استرشادي عبر خرائط Google (قد يشمل المناطق المجاورة)`
+                              : `${service.title.en} in ${profile.shortNameEn} — Free advisory Google Maps search (may include neighboring areas)`
                           }
                           className="group flex flex-col justify-between rounded-2xl border border-white/12 bg-[#0B1713]/85 p-4 text-start transition duration-300 hover:-translate-y-0.5 hover:border-[#E5B869]/65 hover:bg-[#10231C] hover:shadow-[0_12px_32px_rgba(0,0,0,0.45)]"
                         >
@@ -1204,27 +1193,16 @@ export function GovernorateHubModal({
                                   : "No service facilities currently have verified exact coordinates to calculate and sort real distances around this landmark (we never display fabricated distances). Use the indicative nearby searches or browse governorate services below:"}
                               </p>
 
-                              {/* Direct Polygon-Filtered Google Maps Shortlist Chips for Nearby Services */}
-                              {serviceStatusNotice && (
-                                <div
-                                  role="status"
-                                  className="rounded-xl border border-red-500/45 bg-red-950/40 px-3.5 py-2.5 text-xs leading-relaxed text-red-100"
-                                >
-                                  {serviceStatusNotice.text}
-                                </div>
-                              )}
+                              {/* Direct Free Google Maps Chips for Nearby Services (Shortlist if verified, or Free Advisory Search) */}
                               <div className="flex flex-wrap gap-2">
                                 {GOVERNORATE_SERVICE_CATEGORIES.map((srv) => {
                                   const SrvIcon = SERVICE_ICONS[srv.id];
                                   return (
                                     <a
                                       key={srv.id}
-                                      href={buildShortlistEndpoint(srv.id, true)}
+                                      href={getDirectServiceUrl(srv.id)}
                                       target="_blank"
                                       rel="noopener noreferrer"
-                                      onClick={(e) =>
-                                        handleServiceCardClick(e, srv.id)
-                                      }
                                       data-nearby-service-link={srv.id}
                                       className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3 py-1.5 text-[11px] font-semibold text-[#F8F4EC]/90 transition hover:border-[#E5B869] hover:text-[#F5D9A6]"
                                     >

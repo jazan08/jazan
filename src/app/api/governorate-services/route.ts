@@ -2,32 +2,38 @@ import { NextRequest, NextResponse } from "next/server";
 import {
   ADMINISTRATIVE_BOUNDARIES,
   BOUNDARIES_DATASET_METADATA,
-  getPlacesLocationRestrictionRectangle,
 } from "@/lib/geoBoundaries";
 import {
-  SERVICE_PLACES_QUERY_CONFIG,
-  fetchVerifiedGovernorateServiceShortlist,
-} from "@/lib/placesFilter";
-import { ServiceCategoryId } from "@/data/governorateHubData";
+  isValidServiceCategoryId,
+  resolveAllServicesForGovernorate,
+  resolveGovernorateServiceLink,
+} from "@/lib/verifiedServiceShortlist";
 
 export const dynamic = "force-dynamic";
 
-function isValidServiceId(value: string): value is ServiceCategoryId {
-  return value in SERVICE_PLACES_QUERY_CONFIG;
-}
-
+/**
+ * 100% Free Governorate Services Redirect & Status Endpoint
+ * ---------------------------------------------------------
+ * Zero external API calls, zero API keys, zero billing.
+ *
+ * - GET /api/governorate-services?mode=status
+ *     Returns dataset status (17 verified GeoJSON boundaries, free mode).
+ * - GET /api/governorate-services?governorateId=<id>
+ *     Returns resolved links & modes (`verified_shortlist` or `advisory_search`)
+ *     for all 8 service categories of the governorate.
+ * - GET /api/governorate-services?governorateId=<id>&serviceId=<srv>[&redirect=1]
+ *     Verifies pre-verified Place IDs against the governorate's GeoJSON polygon
+ *     and redirects directly (302) to either:
+ *       • Free Google Maps Shortlist (`map_action=shortlist&place_ids=...`), or
+ *       • Free advisory Google Maps Search scoped by governorate name.
+ */
 export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url);
   const mode = searchParams.get("mode");
-  const apiKey =
-    process.env.GOOGLE_PLACES_API_KEY?.trim() ||
-    process.env.GOOGLE_MAPS_API_KEY?.trim() ||
-    "";
 
-  // Lightweight configuration health probe (zero external network calls)
   if (mode === "status") {
     return NextResponse.json({
-      placesApiConfigured: Boolean(apiKey),
+      billingMode: "free_zero_api_key",
       verifiedGovernorateCount: Object.keys(ADMINISTRATIVE_BOUNDARIES).length,
       boundarySource: BOUNDARIES_DATASET_METADATA.source,
       boundaryLicense: BOUNDARIES_DATASET_METADATA.license,
@@ -44,13 +50,32 @@ export async function GET(request: NextRequest) {
       {
         status: "invalid_governorate",
         messageAr: "المحافظة المطلوبة غير مسجلة في طبقة الحدود الإدارية.",
-        messageEn: "Requested governorate is not registered in the GeoJSON boundary layer.",
+        messageEn:
+          "Requested governorate is not registered in the GeoJSON boundary layer.",
       },
       { status: 400 }
     );
   }
 
-  if (!isValidServiceId(serviceId)) {
+  // Governorate-level summary for all 8 service categories
+  if (!serviceId) {
+    const services = resolveAllServicesForGovernorate(governorateId);
+    const verifiedCategoryCount = Object.values(services).filter(
+      (s) => s.mode === "verified_shortlist"
+    ).length;
+
+    return NextResponse.json({
+      status: "ok",
+      billingMode: "free_zero_api_key",
+      governorateId,
+      verifiedCategoryCount,
+      totalCategoryCount: Object.keys(services).length,
+      boundarySource: boundary.source,
+      services,
+    });
+  }
+
+  if (!isValidServiceCategoryId(serviceId)) {
     return NextResponse.json(
       {
         status: "invalid_service",
@@ -61,86 +86,15 @@ export async function GET(request: NextRequest) {
     );
   }
 
-  if (!apiKey) {
-    return NextResponse.json(
-      {
-        status: "api_key_required",
-        governorateId,
-        serviceId,
-        boundaryLoaded: true,
-        boundarySource: boundary.source,
-        locationRestriction: getPlacesLocationRestrictionRectangle(governorateId),
-        messageAr:
-          `الحدود الإدارية (GeoJSON) وتصفية Point-in-Polygon مفعّلة لـ${boundary.officialNameAr}، ويلزم إضافة مفتاح GOOGLE_PLACES_API_KEY في .env.local لجلب Place IDs وفتح خرائط Google عبر map_action=shortlist دون خلطها بالمحافظات المجاورة.`,
-        messageEn:
-          `Official GeoJSON boundary & Point-in-Polygon filtering are ready for ${boundary.officialNameEn}. Set GOOGLE_PLACES_API_KEY in .env.local to fetch verified Place IDs and open Google Maps via map_action=shortlist.`,
-      },
-      { status: 503 }
-    );
+  const resolved = resolveGovernorateServiceLink(governorateId, serviceId);
+
+  if (shouldRedirect) {
+    return NextResponse.redirect(resolved.url, { status: 302 });
   }
 
-  try {
-    const result = await fetchVerifiedGovernorateServiceShortlist(
-      governorateId,
-      serviceId,
-      apiKey
-    );
-
-    if (result.shortlistUrl && shouldRedirect) {
-      return NextResponse.redirect(result.shortlistUrl, { status: 302 });
-    }
-
-    const excludedByGovernorate: Record<string, number> = {};
-    for (const ex of result.excludedOutsidePlaces) {
-      const key = ex.actualGovernorateId ?? "outside_jazan_or_no_coords";
-      excludedByGovernorate[key] = (excludedByGovernorate[key] ?? 0) + 1;
-    }
-
-    if (result.placeIds.length === 0) {
-      return NextResponse.json(
-        {
-          status: "no_verified_places_in_boundary",
-          governorateId,
-          serviceId,
-          totalFetched: result.totalFetched,
-          insideCount: 0,
-          excludedOutsideCount: result.excludedOutsidePlaces.length,
-          excludedByGovernorate,
-          boundarySource: result.boundarySource,
-          messageAr: `لم تُعثر على منشآت مطابقة داخل الحدود الإدارية لـ${boundary.officialNameAr} بعد تطبيق تصفية Point-in-Polygon (تم استبعاد ${result.excludedOutsidePlaces.length} منشأة خارج الحدود).`,
-          messageEn: `No verified places matched inside ${boundary.officialNameEn} boundaries after Point-in-Polygon filtering (${result.excludedOutsidePlaces.length} outside-boundary results excluded).`,
-        },
-        { status: 200 }
-      );
-    }
-
-    return NextResponse.json({
-      status: "ok",
-      governorateId,
-      serviceId,
-      shortlistUrl: result.shortlistUrl,
-      placeIds: result.placeIds,
-      insideCount: result.insidePlaces.length,
-      excludedOutsideCount: result.excludedOutsidePlaces.length,
-      excludedByGovernorate,
-      insidePlaces: result.insidePlaces,
-      boundarySource: result.boundarySource,
-      fetchedAt: result.fetchedAt,
-    });
-  } catch (err) {
-    const message = err instanceof Error ? err.message : "Unknown Places API error";
-    return NextResponse.json(
-      {
-        status: "places_api_error",
-        governorateId,
-        serviceId,
-        messageAr:
-          "تعذر جلب المنشآت المصفّاة حالياً من Google Places API؛ لا يُعرض بحث نصي عام كبديل محصور جغرافياً.",
-        messageEn:
-          "Unable to fetch polygon-filtered places from Google Places API right now; general text search is not substituted as a geographically bounded result.",
-        detail: message,
-      },
-      { status: 502 }
-    );
-  }
+  return NextResponse.json({
+    status: "ok",
+    billingMode: "free_zero_api_key",
+    ...resolved,
+  });
 }
