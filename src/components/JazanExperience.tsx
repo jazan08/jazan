@@ -132,18 +132,17 @@ export function JazanExperience() {
         </div>
       </footer>
 
-      {/* Phase 1 Pilot: Full Governorate Tourism & Services Hub (Samtah) */}
+      {/* Unified 3-Level Governorate Experience across all 17 Governorates */}
       {useHubExperience ? (
         <GovernorateHubModal
           governorate={selectedGovernorate}
-          focusRecordId={focusRecordId}
+          initialLandmarkId={focusRecordId}
           locale={locale}
           reducedMotion={reducedMotion}
           onClose={handleCloseGovernorate}
           onAskAi={handleAskAi}
         />
       ) : (
-        /* Existing Governorate Dossier Drawer preserved for all other governorates until pilot approval */
         <GovernorateDrawer
           governorate={selectedGovernorate}
           locale={locale}

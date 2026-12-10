@@ -703,12 +703,7 @@ export function OfficialJazanHome({
                   key={cardId}
                   data-record-id={cardId}
                   type="button"
-                  onClick={() =>
-                    onSelectGovernorate(
-                      gov,
-                      isAlSharifFortCard ? SAMTAH_AL_SHARIF_FORT.id : undefined
-                    )
-                  }
+                  onClick={() => onSelectGovernorate(gov, cardId)}
                   className="group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-white/12 bg-[#0A1713]/85 text-start transition duration-500 hover:-translate-y-1 hover:border-[#E5B869]/65 hover:shadow-[0_18px_48px_rgba(0,0,0,0.5)]"
                 >
                   <div className="relative h-48 w-full overflow-hidden">

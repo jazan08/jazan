@@ -66,12 +66,18 @@ export const GOVERNORATE_HERO_IMAGES: Record<string, GovernorateHeroConfig> = {
   },
   fayfa: {
     governorateId: "fayfa",
-    heroImageDesktop: "/images/mountains-fayfa.jpg",
-    heroImageMobile: "/images/mountains-fayfa.jpg",
-    heroImageAlt: { ar: "مدرجات فيفاء الجبلية", en: "Fayfa mountain terraces" },
-    heroImagePosition: "50% 50%",
-    heroImageSource: { ar: "صورة إقليمية لمرتفعات فيفاء", en: "Fayfa highlands photography" },
-    isDedicatedHero: false,
+    heroImageDesktop: "/images/landmarks/fayfa-mountains.jpg",
+    heroImageMobile: "/images/landmarks/fayfa-mountains.jpg",
+    heroImageAlt: {
+      ar: "صورة حقيقية للسحاب يعانق مدرجات جبال فيفاء الخضراء — وكالة الأنباء السعودية",
+      en: "Real photograph of clouds embracing Fayfa's terraced green mountains — Saudi Press Agency",
+    },
+    heroImagePosition: "50% 45%",
+    heroImageSource: {
+      ar: "صورة حقيقية — وكالة الأنباء السعودية (واس) • CC BY-SA 4.0",
+      en: "Real photograph — Saudi Press Agency (SPA) • CC BY-SA 4.0",
+    },
+    isDedicatedHero: true,
   },
   "al-aridah": {
     governorateId: "al-aridah",
@@ -93,12 +99,18 @@ export const GOVERNORATE_HERO_IMAGES: Record<string, GovernorateHeroConfig> = {
   },
   "al-rayth": {
     governorateId: "al-rayth",
-    heroImageDesktop: "/images/mountains-fayfa.jpg",
-    heroImageMobile: "/images/mountains-fayfa.jpg",
-    heroImageAlt: { ar: "مرتفعات وأودية الريث", en: "Al-Rayth canyons and mountains" },
-    heroImagePosition: "50% 50%",
-    heroImageSource: { ar: "صورة إقليمية مؤقتة بانتظار الصورة المخصصة للمحافظة", en: "Regional fallback awaiting dedicated governorate photo" },
-    isDedicatedHero: false,
+    heroImageDesktop: "/images/landmarks/wadi-lajab.jpg",
+    heroImageMobile: "/images/landmarks/wadi-lajab.jpg",
+    heroImageAlt: {
+      ar: "صورة حقيقية لصدع وادي لجب الصخري والمياه الجارية في محافظة الريث",
+      en: "Real photograph of Wadi Lajab Canyon and stream in Al-Rayth Governorate",
+    },
+    heroImagePosition: "50% 56%",
+    heroImageSource: {
+      ar: "صورة حقيقية — ويكيميديا كومنز • CC BY 4.0",
+      en: "Real photograph — Wikimedia Commons • CC BY 4.0",
+    },
+    isDedicatedHero: true,
   },
   harub: {
     governorateId: "harub",
@@ -111,12 +123,18 @@ export const GOVERNORATE_HERO_IMAGES: Record<string, GovernorateHeroConfig> = {
   },
   "abu-arish": {
     governorateId: "abu-arish",
-    heroImageDesktop: "/images/tihama-jasmine.jpg",
-    heroImageMobile: "/images/tihama-jasmine.jpg",
-    heroImageAlt: { ar: "بساتين أبو عريش وتهامة", en: "Abu Arish Tihama groves" },
-    heroImagePosition: "50% 50%",
-    heroImageSource: { ar: "صورة إقليمية مؤقتة بانتظار الصورة المخصصة للمحافظة", en: "Regional fallback awaiting dedicated governorate photo" },
-    isDedicatedHero: false,
+    heroImageDesktop: "/images/landmarks/dar-alnasr-fort.jpg",
+    heroImageMobile: "/images/landmarks/dar-alnasr-fort.jpg",
+    heroImageAlt: {
+      ar: "صورة حقيقية لقلعة دار النصر التاريخية في محافظة أبو عريش",
+      en: "Real photograph of historic Dar Al-Nasr Fortress in Abu Arish Governorate",
+    },
+    heroImagePosition: "50% 38%",
+    heroImageSource: {
+      ar: "صورة حقيقية — ويكيميديا كومنز • CC BY-SA 4.0",
+      en: "Real photograph — Wikimedia Commons • CC BY-SA 4.0",
+    },
+    isDedicatedHero: true,
   },
   damad: {
     governorateId: "damad",
@@ -183,21 +201,33 @@ export const GOVERNORATE_HERO_IMAGES: Record<string, GovernorateHeroConfig> = {
   },
   jizan: {
     governorateId: "jizan",
-    heroImageDesktop: "/images/coast-redsea.jpg",
-    heroImageMobile: "/images/coast-redsea.jpg",
-    heroImageAlt: { ar: "واجهة مدينة جيزان البحرية", en: "Jizan Red Sea waterfront" },
-    heroImagePosition: "50% 50%",
-    heroImageSource: { ar: "صورة إقليمية مؤقتة بانتظار الصورة المخصصة للمحافظة", en: "Regional fallback awaiting dedicated governorate photo" },
-    isDedicatedHero: false,
+    heroImageDesktop: "/images/landmarks/dosariyah-castle.jpg",
+    heroImageMobile: "/images/landmarks/dosariyah-castle.jpg",
+    heroImageAlt: {
+      ar: "صورة حقيقية لقلعة الدوسرية التاريخية في مدينة جيزان — هيئة التراث",
+      en: "Real photograph of Dosariyah Castle in Jizan City — Heritage Commission",
+    },
+    heroImagePosition: "50% 42%",
+    heroImageSource: {
+      ar: "صورة حقيقية — هيئة التراث • CC BY-SA 4.0",
+      en: "Real photograph — Heritage Commission • CC BY-SA 4.0",
+    },
+    isDedicatedHero: true,
   },
   "farasan-islands": {
     governorateId: "farasan-islands",
-    heroImageDesktop: "/images/farasan-islands.jpg",
-    heroImageMobile: "/images/farasan-islands.jpg",
-    heroImageAlt: { ar: "جزر فرسان والشعاب المرجانية", en: "Farasan Islands coral sanctuary" },
+    heroImageDesktop: "/images/landmarks/farasan-qandal.jpg",
+    heroImageMobile: "/images/landmarks/farasan-qandal.jpg",
+    heroImageAlt: {
+      ar: "صورة جوية حقيقية لغابة القندل في جزر فرسان — وكالة الأنباء السعودية",
+      en: "Real aerial photograph of Al-Qandal Mangrove Forest in Farasan Islands — Saudi Press Agency",
+    },
     heroImagePosition: "50% 50%",
-    heroImageSource: { ar: "صورة جزر فرسان", en: "Farasan Islands visual" },
-    isDedicatedHero: false,
+    heroImageSource: {
+      ar: "صورة حقيقية — وكالة الأنباء السعودية (واس) • CC BY-SA 4.0",
+      en: "Real photograph — Saudi Press Agency (SPA) • CC BY-SA 4.0",
+    },
+    isDedicatedHero: true,
   },
 };
 

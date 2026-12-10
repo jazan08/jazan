@@ -539,6 +539,88 @@ function generateAssistantReply(
     };
   }
 
+  // 1B. Contextual service queries for any other active governorate (zero fabrication)
+  if (activeGovContext && activeGovContext.id !== "samtah") {
+    const activeProfile = GOVERNORATE_HUB_PROFILES[activeGovContext.id];
+    if (activeProfile) {
+      const govAr = activeProfile.shortNameAr;
+      const govEn = activeProfile.shortNameEn;
+      const mohSource = activeProfile.officialDirectoryLinks.mohInteractiveMap;
+      const tourismSource =
+        activeProfile.officialDirectoryLinks.tourismLicenseInquiry;
+
+      if (
+        q.includes("hotel") ||
+        q.includes("stay") ||
+        query.includes("فندق") ||
+        query.includes("فنادق") ||
+        query.includes("شقق")
+      ) {
+        const links: ExternalActionLink[] = [];
+        if (tourismSource) {
+          links.push({
+            label: isArabic
+              ? "الاستعلام عن المرخصين — وزارة السياحة"
+              : "Ministry of Tourism License Lookup",
+            url: tourismSource.url,
+          });
+        }
+        links.push({
+          label: isArabic
+            ? `بحث استرشادي: فنادق ${govAr}`
+            : `Indicative Search: Hotels in ${govEn}`,
+          url: googleMapsSearch("فنادق وشقق فندقية", govAr),
+        });
+        return {
+          text: isArabic
+            ? `لا توجد قائمة فنادق مرخصة موثقة حالياً داخل دليل محافظة ${govAr}، ونمتنع عن اختلاق الأسماء أو التقييمات. تحقق من المنشآت المرخصة عبر وزارة السياحة أو البحث الاسترشادي أدناه:`
+            : `No licensed hotels are individually onboarded yet for ${govEn}. Verify licensed lodging via the Ministry of Tourism portal or indicative Google Maps search below:`,
+          relatedGovernorates: [{ gov: activeGovContext }],
+          externalLinks: links,
+        };
+      }
+
+      if (
+        q.includes("hospital") ||
+        q.includes("health") ||
+        q.includes("clinic") ||
+        q.includes("pharmacy") ||
+        query.includes("مستشف") ||
+        query.includes("صحي") ||
+        query.includes("صيدل")
+      ) {
+        const links: ExternalActionLink[] = [];
+        if (mohSource) {
+          links.push({
+            label: isArabic
+              ? "الخريطة التفاعلية لوزارة الصحة"
+              : "Official MOH Interactive Map",
+            url: mohSource.url,
+          });
+        }
+        links.push(
+          {
+            label: isArabic ? `مستشفيات ${govAr}` : `Hospitals in ${govEn}`,
+            url: googleMapsSearch("مستشفيات", govAr),
+          },
+          {
+            label: isArabic
+              ? `المراكز الصحية في ${govAr}`
+              : `Health Centers in ${govEn}`,
+            url: googleMapsSearch("مراكز صحية", govAr),
+          }
+        );
+        return {
+          text: isArabic
+            ? `لم تُدرج بعد قائمة منشآت صحية فردية موثقة لمحافظة ${govAr}. للتحقق من المستشفيات والمراكز الصحية والصيدليات العاملة استخدم الخريطة التفاعلية لوزارة الصحة أو تطبيق صحتي (للطوارئ: ٩٩٧، وللاستفسارات: ٩٣٧).`
+            : `Individual healthcare facilities for ${govEn} are pending verification. Check active hospitals, health centers, and pharmacies via the official MOH interactive map or Sehhaty (Emergency: 997, MOH: 937).`,
+          relatedGovernorates: [{ gov: activeGovContext }],
+          externalLinks: links,
+        };
+      }
+    }
+  }
+
   // 2. Direct match for other governorates (untouched behavior)
   const matchedGovs = GOVERNORATES.filter(
     (g) =>
