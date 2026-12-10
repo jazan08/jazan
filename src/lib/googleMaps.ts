@@ -9,7 +9,12 @@ export function googleMapsSearch(
   category: string,
   governorate: string
 ): string {
-  const query = [category, governorate, "منطقة جازان", "السعودية"]
+  const query = [
+    category,
+    governorate,
+    "منطقة جازان",
+    "المملكة العربية السعودية",
+  ]
     .filter(Boolean)
     .join(" ");
 

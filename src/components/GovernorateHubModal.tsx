@@ -17,7 +17,6 @@ import {
   Pill,
   Fuel,
   ShieldCheck,
-  AlertCircle,
   AlertTriangle,
   Car,
   Accessibility,
@@ -38,10 +37,8 @@ import {
 import { Governorate, Locale } from "@/data/jazanData";
 import {
   GOVERNORATE_SERVICE_CATEGORIES,
-  GovernorateHubProfile,
   ServiceCategoryId,
   VerifiedAttractionItem,
-  VerifiedFacilityItem,
   getGovernorateHubProfile,
   getNearbyVerifiedServicesForLandmark,
 } from "@/data/governorateHubData";
@@ -61,10 +58,8 @@ import {
 
 interface GovernorateHubModalProps {
   governorate: Governorate | null;
-  /** Optional landmark ID to open directly in Level 3 (e.g., from Featured Attractions or AI Guide) */
+  /** Optional landmark ID to open directly in Landmark Detail View (e.g., from Featured Attractions or AI Guide) */
   initialLandmarkId?: string | null;
-  /** Optional service ID to open directly in Level 2 */
-  initialServiceId?: ServiceCategoryId | null;
   locale: Locale;
   reducedMotion: boolean;
   onClose: () => void;
@@ -73,7 +68,6 @@ interface GovernorateHubModalProps {
 
 type HubViewState =
   | { level: "overview" }
-  | { level: "service"; serviceId: ServiceCategoryId }
   | { level: "landmark"; landmarkId: string };
 
 const SERVICE_ICONS: Record<
@@ -130,209 +124,9 @@ function SourceCitationsList({
   );
 }
 
-function ServiceFacilityCard({
-  facility,
-  locale,
-  accentTone,
-}: {
-  facility: VerifiedFacilityItem;
-  locale: Locale;
-  accentTone: "gold" | "emerald" | "marine" | "rose";
-}) {
-  const isPendingOps =
-    facility.publicListing === "pending_current_operational_verification";
-  const hasVerifiedPin = facility.exactCoordinates !== null;
-
-  const verifiedMapsUrl = facility.exactCoordinates
-    ? googleMapsExactCoordinates(
-        facility.exactCoordinates.lat,
-        facility.exactCoordinates.lng
-      )
-    : null;
-  const verifiedDirectionsUrl = facility.exactCoordinates
-    ? googleMapsDirectionsToCoordinates(
-        facility.exactCoordinates.lat,
-        facility.exactCoordinates.lng
-      )
-    : facility.verifiedDirectionsUrl;
-  const indicativeUrl =
-    !isPendingOps && !hasVerifiedPin && facility.mapsQueryAr
-      ? googleMapsIndicativeSearch(facility.mapsQueryAr)
-      : null;
-
-  const accentBorder =
-    isPendingOps
-      ? "border-amber-400/30"
-      : accentTone === "rose"
-      ? "border-rose-400/25"
-      : accentTone === "emerald"
-      ? "border-emerald-400/25"
-      : accentTone === "marine"
-      ? "border-[#12A4B5]/30"
-      : "border-[#E5B869]/25";
-
-  return (
-    <article
-      data-hub-record-id={facility.id}
-      className={`flex flex-col justify-between rounded-2xl border ${accentBorder} bg-[#0B1713]/92 p-5 text-xs text-[#F8F4EC] shadow-lg`}
-    >
-      <div>
-        <div className="flex flex-wrap items-start justify-between gap-2">
-          <div>
-            <h4 className="font-arabicDisplay text-base font-bold text-white">
-              {facility.name[locale]}
-            </h4>
-            <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[11px] text-[#F5D9A6]/85">
-              <MapPin className="h-3.5 w-3.5 shrink-0 text-[#E5B869]" />
-              <span>{facility.locationLabel[locale]}</span>
-              {facility.operator && (
-                <span className="text-white/65">• {facility.operator[locale]}</span>
-              )}
-            </div>
-          </div>
-
-          <span
-            className={`rounded-full border px-2.5 py-0.5 text-[10px] font-semibold ${
-              isPendingOps
-                ? "border-amber-400/35 bg-amber-500/15 text-amber-200"
-                : "border-emerald-400/35 bg-emerald-500/15 text-emerald-200"
-            }`}
-          >
-            {isPendingOps
-              ? locale === "ar"
-                ? "ذكر تاريخي — بانتظار التحقق"
-                : "Historical — Pending Check"
-              : locale === "ar"
-              ? "سجل موثق الاسم"
-              : "Documented Record"}
-          </span>
-        </div>
-
-        <p className="mt-2.5 leading-relaxed text-[#F8F4EC]/82">
-          {facility.description[locale]}
-        </p>
-
-        {facility.scheduleNote && (
-          <div className="mt-3 rounded-xl border border-[#12A4B5]/30 bg-[#08222B]/60 p-3 text-[11px] leading-relaxed text-[#C7F8FC]">
-            <strong className="text-[#7AEAF4]">
-              {locale === "ar" ? "ملاحظة المواعيد الموثقة: " : "Schedule Note: "}
-            </strong>
-            {facility.scheduleNote[locale]}
-          </div>
-        )}
-
-        <div className="mt-3 rounded-xl border border-red-500/40 bg-red-950/35 p-3 text-[11px] leading-relaxed text-red-100">
-          <strong className="text-red-400">
-            {locale === "ar" ? "تنبيه الحالة التشغيلية: " : "Operations Notice: "}
-          </strong>
-          {facility.currentStatusNote[locale]}
-        </div>
-
-        <div className="mt-3 grid gap-2 rounded-xl border border-white/10 bg-black/30 p-3 text-[11px] sm:grid-cols-2">
-          <div>
-            <span className="font-semibold text-[#E5B869]">
-              {locale === "ar" ? "ساعات العمل: " : "Working Hours: "}
-            </span>
-            <span className="text-white/70">
-              {facility.workingHours
-                ? facility.workingHours[locale]
-                : locale === "ar"
-                ? "غير متاح — بانتظار التحقق المباشر"
-                : "Not available — verify directly"}
-            </span>
-          </div>
-          <div>
-            <span className="font-semibold text-[#E5B869]">
-              {locale === "ar" ? "رقم التواصل: " : "Official Phone: "}
-            </span>
-            <span className="text-white/70">
-              {facility.officialPhone ? (
-                <bdi dir="ltr">{facility.officialPhone}</bdi>
-              ) : locale === "ar" ? (
-                "غير متاح"
-              ) : (
-                "Not available"
-              )}
-            </span>
-          </div>
-          <div className="sm:col-span-2 flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-2 text-[10px] text-white/55">
-            <span>
-              <strong>
-                {locale === "ar" ? "مراجعة المصادر: " : "Documentary Review: "}
-              </strong>
-              <bdi dir="ltr">{facility.documentaryReviewedAt}</bdi>
-            </span>
-            <span>
-              <strong>
-                {locale === "ar" ? "التحقق الميداني: " : "Field Check: "}
-              </strong>
-              {facility.fieldVerifiedAt ??
-                (locale === "ar" ? "لم يتم بعد" : "Not yet verified")}
-            </span>
-          </div>
-        </div>
-
-        <div className="mt-3">
-          <SourceCitationsList sources={facility.sourceLinks} locale={locale} />
-        </div>
-      </div>
-
-      {/* Location & Directions Actions */}
-      <div className="mt-4">
-        {verifiedMapsUrl && verifiedDirectionsUrl ? (
-          <div className="flex flex-wrap gap-2">
-            <a
-              href={verifiedMapsUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex min-h-[42px] flex-1 items-center justify-center gap-1.5 rounded-xl border border-[#E5B869]/45 bg-[#E5B869]/15 px-3 py-2 text-xs font-bold text-[#F5D9A6] transition hover:bg-[#E5B869] hover:text-[#08100D]"
-            >
-              <MapPin className="h-3.5 w-3.5" />
-              <span>{locale === "ar" ? "الموقع الموثق" : "Verified Location"}</span>
-              <ExternalLink className="h-3 w-3" />
-            </a>
-            <a
-              href={verifiedDirectionsUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex min-h-[42px] flex-1 items-center justify-center gap-1.5 rounded-xl border border-[#12A4B5]/45 bg-[#0B3B49]/65 px-3 py-2 text-xs font-bold text-[#C7F8FC] transition hover:bg-[#12A4B5] hover:text-[#051820]"
-            >
-              <Navigation className="h-3.5 w-3.5" />
-              <span>{locale === "ar" ? "الاتجاهات" : "Directions"}</span>
-              <ExternalLink className="h-3 w-3" />
-            </a>
-          </div>
-        ) : indicativeUrl ? (
-          <a
-            href={indicativeUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex min-h-[42px] w-full items-center justify-center gap-2 rounded-xl border border-[#E5B869]/40 bg-[#E5B869]/12 px-4 py-2 text-xs font-bold text-[#F5D9A6] transition hover:bg-[#E5B869] hover:text-[#08100D]"
-          >
-            <MapPin className="h-3.5 w-3.5 shrink-0" />
-            <span>
-              {locale === "ar"
-                ? "بحث استرشادي على خرائط Google (ليس موقعاً موثقاً)"
-                : "Indicative Google Maps Search (Not a Verified Pin)"}
-            </span>
-            <ExternalLink className="h-3 w-3 shrink-0" />
-          </a>
-        ) : (
-          <div className="rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2 text-center text-[11px] text-white/60">
-            {locale === "ar"
-              ? "لا يُنشر توجيه مباشر قبل تأكيد وضع المنشأة من الدليل الرسمي."
-              : "Direct routing withheld until confirmed active in the official directory."}
-          </div>
-        )}
-      </div>
-    </article>
-  );
-}
-
 export function GovernorateHubModal({
   governorate,
   initialLandmarkId = null,
-  initialServiceId = null,
   locale,
   reducedMotion,
   onClose,
@@ -346,17 +140,15 @@ export function GovernorateHubModal({
 
   const scrollContainerRef = useRef<HTMLDivElement | null>(null);
 
-  // Sync initial view level whenever governorate or deep-link target changes
+  // Sync initial view whenever governorate or deep-link landmark changes
   useEffect(() => {
     if (!governorate) return;
     if (initialLandmarkId) {
       setView({ level: "landmark", landmarkId: initialLandmarkId });
-    } else if (initialServiceId) {
-      setView({ level: "service", serviceId: initialServiceId });
     } else {
       setView({ level: "overview" });
     }
-  }, [governorate, initialLandmarkId, initialServiceId]);
+  }, [governorate, initialLandmarkId]);
 
   // Lock page scroll & handle Escape (steps back a level first, or closes from overview)
   useEffect(() => {
@@ -401,10 +193,13 @@ export function GovernorateHubModal({
   ];
 
   const openLevel1 = () => setView({ level: "overview" });
-  const openLevel2 = (serviceId: ServiceCategoryId) =>
-    setView({ level: "service", serviceId });
   const openLevel3 = (landmarkId: string) =>
     setView({ level: "landmark", landmarkId });
+
+  const governorateMapsLabelAr =
+    profile.governorateId === "farasan-islands"
+      ? "جزر فرسان"
+      : `محافظة ${profile.shortNameAr}`;
 
   const handleRequestUserLocation = () => {
     if (typeof navigator === "undefined" || !navigator.geolocation) {
@@ -427,16 +222,6 @@ export function GovernorateHubModal({
     );
   };
 
-  const mohMapSource = profile.officialDirectoryLinks.mohInteractiveMap;
-  const tourismLicenseSource =
-    profile.officialDirectoryLinks.tourismLicenseInquiry;
-
-  const activeServiceSpec =
-    view.level === "service"
-      ? GOVERNORATE_SERVICE_CATEGORIES.find((s) => s.id === view.serviceId) ??
-        GOVERNORATE_SERVICE_CATEGORIES[0]
-      : null;
-
   const activeLandmark =
     view.level === "landmark"
       ? allProfileLandmarks.find((l) => l.id === view.landmarkId) ??
@@ -444,7 +229,7 @@ export function GovernorateHubModal({
         null
       : null;
 
-  const locationMapsUrl = googleMapsSearch("محافظة", profile.shortNameAr);
+  const locationMapsUrl = googleMapsSearch("", governorateMapsLabelAr);
   const directionsMapsUrl = googleMapsDirections(profile.mapsLocationQueryAr);
 
   return (
@@ -483,9 +268,7 @@ export function GovernorateHubModal({
               <div className="hidden min-w-0 items-center gap-1.5 truncate text-xs text-white/65 sm:flex">
                 <ForwardChevron className="h-3.5 w-3.5 shrink-0 text-white/35" />
                 <span className="truncate font-semibold text-[#F8F4EC]">
-                  {view.level === "service" && activeServiceSpec
-                    ? activeServiceSpec.title[locale]
-                    : activeLandmark?.name[locale]}
+                  {activeLandmark?.name[locale]}
                 </span>
               </div>
             </div>
@@ -496,14 +279,10 @@ export function GovernorateHubModal({
                 aria-label={locale === "ar" ? "المرشد الذكي" : "AI Guide"}
                 onClick={() =>
                   onAskAi(
-                    view.level === "landmark" && activeLandmark
+                    activeLandmark
                       ? locale === "ar"
                         ? `أخبرني عن ${activeLandmark.name.ar}`
                         : `Tell me about ${activeLandmark.name.en}`
-                      : view.level === "service" && activeServiceSpec
-                      ? locale === "ar"
-                        ? `${activeServiceSpec.title.ar} في ${profile.shortNameAr}`
-                        : `${activeServiceSpec.title.en} in ${profile.shortNameEn}`
                       : undefined
                   )
                 }
@@ -700,21 +479,19 @@ export function GovernorateHubModal({
                     </div>
                     <span className="text-xs text-[#F8F4EC]/60">
                       {locale === "ar"
-                        ? "اضغط على أي خدمة لعرض المنشآت الموثقة والمواقع والاتجاهات"
-                        : "Select any service to view documented facilities & Google Maps links"}
+                        ? "اضغط على أي خدمة للفتح المباشر في خرائط Google ضمن نطاق المحافظة"
+                        : "Click any service card to open Google Maps directly for this governorate"}
                     </span>
                   </div>
 
-                  {/* Responsive Grid: 2 cols Mobile, 4 cols Tablet/iPad & Desktop */}
+                  {/* Responsive Grid: 2 cols Mobile, 4 cols Tablet/iPad & Desktop — Direct Google Maps Links */}
                   <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                     {GOVERNORATE_SERVICE_CATEGORIES.map((service) => {
                       const Icon = SERVICE_ICONS[service.id];
-                      const documentedCount =
-                        profile.facilitiesByService[service.id].filter(
-                          (f) =>
-                            f.publicListing ===
-                            "named_record_with_current_status_notice"
-                        ).length;
+                      const mapsUrl = googleMapsSearch(
+                        service.mapsQueryAr,
+                        governorateMapsLabelAr
+                      );
 
                       const iconColor =
                         service.accentTone === "rose"
@@ -726,11 +503,17 @@ export function GovernorateHubModal({
                           : "text-[#F5D9A6]";
 
                       return (
-                        <button
+                        <a
                           key={service.id}
-                          type="button"
+                          href={mapsUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
                           data-service-icon={service.id}
-                          onClick={() => openLevel2(service.id)}
+                          aria-label={
+                            locale === "ar"
+                              ? `${service.title.ar} في ${governorateMapsLabelAr} — فتح على خرائط Google`
+                              : `${service.title.en} in ${profile.shortNameEn} — Open on Google Maps`
+                          }
                           className="group flex flex-col justify-between rounded-2xl border border-white/12 bg-[#0B1713]/85 p-4 text-start transition duration-300 hover:-translate-y-0.5 hover:border-[#E5B869]/65 hover:bg-[#10231C] hover:shadow-[0_12px_32px_rgba(0,0,0,0.45)]"
                         >
                           <div className="flex items-center justify-between gap-2">
@@ -740,15 +523,10 @@ export function GovernorateHubModal({
                               <Icon className="h-5 w-5" />
                             </span>
 
-                            {documentedCount > 0 ? (
-                              <span className="rounded-full border border-emerald-400/35 bg-emerald-500/15 px-2 py-0.5 text-[10px] font-bold text-emerald-200">
-                                {locale === "ar"
-                                  ? `${documentedCount} موثق`
-                                  : `${documentedCount} listed`}
-                              </span>
-                            ) : (
-                              <ForwardChevron className="h-4 w-4 text-white/35 transition group-hover:text-[#E5B869]" />
-                            )}
+                            <ExternalLink
+                              aria-hidden="true"
+                              className="h-4 w-4 shrink-0 text-white/45 transition duration-300 group-hover:text-[#E5B869]"
+                            />
                           </div>
 
                           <div className="mt-3.5">
@@ -759,7 +537,7 @@ export function GovernorateHubModal({
                               {service.subtitle[locale]}
                             </div>
                           </div>
-                        </button>
+                        </a>
                       );
                     })}
                   </div>
@@ -957,237 +735,7 @@ export function GovernorateHubModal({
           )}
 
           {/* ========================================================================
-              LEVEL 2 — SERVICE FACILITIES VIEW (Documented Listings + Maps + Official Directories)
-             ======================================================================== */}
-          {view.level === "service" && activeServiceSpec && (
-            <div
-              key={`service-${profile.governorateId}-${activeServiceSpec.id}`}
-              className={`space-y-6 p-5 sm:p-8 lg:p-10 ${
-                reducedMotion ? "" : "animate-attraction-reveal"
-              }`}
-            >
-              {/* Quick 8-Service Switcher Pills */}
-              <div className="flex flex-wrap gap-1.5">
-                {GOVERNORATE_SERVICE_CATEGORIES.map((srv) => {
-                  const SrvIcon = SERVICE_ICONS[srv.id];
-                  const isCurrent = srv.id === activeServiceSpec.id;
-                  return (
-                    <button
-                      key={srv.id}
-                      type="button"
-                      onClick={() => openLevel2(srv.id)}
-                      className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold transition ${
-                        isCurrent
-                          ? "bg-[#E5B869] text-[#08100D]"
-                          : "border border-white/12 bg-white/5 text-white/80 hover:border-[#E5B869]/55 hover:text-white"
-                      }`}
-                    >
-                      <SrvIcon className="h-3.5 w-3.5" />
-                      <span>{srv.title[locale]}</span>
-                    </button>
-                  );
-                })}
-              </div>
-
-              {/* Service Hero Banner */}
-              {(() => {
-                const ActiveIcon = SERVICE_ICONS[activeServiceSpec.id];
-                const allFacilities =
-                  profile.facilitiesByService[activeServiceSpec.id];
-                const namedFacilities = allFacilities.filter(
-                  (f) =>
-                    f.publicListing === "named_record_with_current_status_notice"
-                );
-                const pendingFacilities = allFacilities.filter(
-                  (f) =>
-                    f.publicListing !== "named_record_with_current_status_notice"
-                );
-                const showMohDirectory =
-                  activeServiceSpec.id === "hospitals" ||
-                  activeServiceSpec.id === "health-centers" ||
-                  activeServiceSpec.id === "pharmacies";
-                const showTourismDirectory = activeServiceSpec.id === "hotels";
-
-                return (
-                  <>
-                    <div className="rounded-3xl border border-[#E5B869]/30 bg-gradient-to-r from-[#0D2018] via-[#0A1814] to-[#08222C] p-5 sm:p-7">
-                      <div className="flex flex-wrap items-start justify-between gap-4">
-                        <div className="flex max-w-2xl items-start gap-3.5">
-                          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-[#E5B869]/40 bg-[#E5B869]/15 text-[#F5D9A6]">
-                            <ActiveIcon className="h-6 w-6" />
-                          </span>
-                          <div>
-                            <span className="text-xs font-bold text-[#E5B869]">
-                              {locale === "ar"
-                                ? `دليل خدمات محافظة ${profile.shortNameAr}`
-                                : `${profile.shortNameEn} Services Directory`}
-                            </span>
-                            <h2
-                              id="hub-governorate-title"
-                              className="mt-1 font-arabicDisplay text-2xl font-black text-white sm:text-3xl"
-                            >
-                              {activeServiceSpec.title[locale]} —{" "}
-                              {locale === "ar"
-                                ? profile.shortNameAr
-                                : profile.shortNameEn}
-                            </h2>
-                            <p className="mt-2 text-xs leading-relaxed text-[#F8F4EC]/80 sm:text-sm">
-                              {activeServiceSpec.id === "hospitals"
-                                ? locale === "ar"
-                                  ? "تُعرض سجلات المستشفيات الموثقة بالاسم مع فصلها عن مراكز الرعاية الأولية. لا يُفترض توفر الطوارئ على مدار الساعة دون تحقق مباشر (للطوارئ: ٩٩٧، وللاستفسارات الصحية: ٩٣٧)."
-                                  : "Documented hospital records separated from primary care clinics. Never assume 24/7 emergency care without direct confirmation (Emergency: 997, MOH: 937)."
-                                : activeServiceSpec.id === "health-centers"
-                                ? locale === "ar"
-                                  ? "تعمل مراكز الرعاية الصحية الأولية بساعات دوام محددة وتختلف عن المستشفيات. يُنصح بالتحقق من المواعيد والمنشآت العاملة عبر تطبيق «صحتي» أو الخريطة التفاعلية لوزارة الصحة."
-                                  : "Primary health centers operate on scheduled hours and differ from hospitals. Verify active centers and hours via Sehhaty or the official MOH interactive map."
-                                : activeServiceSpec.id === "hotels"
-                                ? locale === "ar"
-                                  ? "لا نعرض أسماء فنادق أو شقق فندقية أو تقييمات غير موثقة رسمياً. يمكنك التحقق من المنشآت المرخصة عبر وزارة السياحة أو البحث الاسترشادي على خرائط Google."
-                                  : "We never fabricate hotel names, phone numbers, or ratings. Verify licensed properties via the Ministry of Tourism portal or indicative Google Maps search."
-                                : locale === "ar"
-                                ? `تُعرض أدناه المنشآت الموثقة ضمن قسم «${activeServiceSpec.title.ar}» في نطاق محافظة ${profile.shortNameAr}، مع رابط بحث استرشادي مباشر على خرائط Google.`
-                                : `Documented records for ${activeServiceSpec.title.en} within ${profile.shortNameEn}, paired with a scoped indicative Google Maps search.`}
-                            </p>
-                          </div>
-                        </div>
-
-                        <div className="flex flex-wrap items-center gap-2">
-                          {showMohDirectory && mohMapSource && (
-                            <a
-                              href={mohMapSource.url}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[#12A4B5]/50 bg-[#0B3B49]/75 px-4 py-2 text-xs font-bold text-[#C7F8FC] transition hover:bg-[#12A4B5] hover:text-[#051820]"
-                            >
-                              <ShieldCheck className="h-4 w-4" />
-                              <span>
-                                {locale === "ar"
-                                  ? "الخريطة التفاعلية لوزارة الصحة"
-                                  : "Official MOH Interactive Map"}
-                              </span>
-                              <ExternalLink className="h-3.5 w-3.5" />
-                            </a>
-                          )}
-
-                          {showTourismDirectory && tourismLicenseSource && (
-                            <a
-                              href={tourismLicenseSource.url}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[#12A4B5]/50 bg-[#0B3B49]/75 px-4 py-2 text-xs font-bold text-[#C7F8FC] transition hover:bg-[#12A4B5] hover:text-[#051820]"
-                            >
-                              <ShieldCheck className="h-4 w-4" />
-                              <span>
-                                {locale === "ar"
-                                  ? "الاستعلام عن المرخصين — وزارة السياحة"
-                                  : "Ministry of Tourism License Inquiry"}
-                              </span>
-                              <ExternalLink className="h-3.5 w-3.5" />
-                            </a>
-                          )}
-
-                          <a
-                            href={googleMapsSearch(
-                              activeServiceSpec.mapsQueryAr,
-                              profile.shortNameAr
-                            )}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#E5B869] px-5 py-2 text-xs font-bold text-[#08100D] transition hover:bg-[#F7E0B5]"
-                          >
-                            <MapPin className="h-4 w-4" />
-                            <span>
-                              {locale === "ar"
-                                ? "بحث استرشادي على خرائط Google"
-                                : "Indicative Google Maps Search"}
-                            </span>
-                            <ExternalLink className="h-3.5 w-3.5" />
-                          </a>
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Named Documented Facilities */}
-                    {namedFacilities.length > 0 ? (
-                      <div className="grid gap-5 md:grid-cols-2">
-                        {namedFacilities.map((fac) => (
-                          <ServiceFacilityCard
-                            key={fac.id}
-                            facility={fac}
-                            locale={locale}
-                            accentTone={activeServiceSpec.accentTone}
-                          />
-                        ))}
-                      </div>
-                    ) : (
-                      <div className="rounded-2xl border border-white/12 bg-[#0A1612]/90 p-6 text-center">
-                        <AlertCircle className="mx-auto h-7 w-7 text-[#E5B869]" />
-                        <h3 className="mt-3 font-arabicDisplay text-lg font-bold text-[#F8F4EC]">
-                          {locale === "ar"
-                            ? `لا توجد قائمة منشآت فردية موثقة حالياً لقسم «${activeServiceSpec.title.ar}» في ${profile.shortNameAr}`
-                            : `No individually verified ${activeServiceSpec.title.en.toLowerCase()} listings are onboarded yet for ${profile.shortNameEn}`}
-                        </h3>
-                        <p className="mx-auto mt-2 max-w-xl text-xs leading-relaxed text-white/75">
-                          {locale === "ar"
-                            ? "نلتزم بعدم اختلاق أسماء منشآت أو أرقام تواصل أو ساعات عمل أو تقييمات غير موثقة. يمكنك استعراض النتائج الحية عبر خرائط Google ضمن نطاق المحافظة أو الرجوع للدليل الرسمي أعلاه."
-                            : "We never invent venue names, phone numbers, opening hours, or ratings. Use the scoped Google Maps search or official government directory above for live results."}
-                        </p>
-                      </div>
-                    )}
-
-                    {/* Strictly Separated Historically-Mentioned / Pending Operational Facilities */}
-                    {pendingFacilities.length > 0 && (
-                      <div className="space-y-3 rounded-2xl border border-red-500/40 bg-red-950/30 p-5">
-                        <div className="flex items-center gap-2 text-xs font-bold text-red-200">
-                          <AlertTriangle className="h-4 w-4 shrink-0 text-red-400" />
-                          <span>
-                            {locale === "ar"
-                              ? "سجلات مذكورة في تقارير سابقة — لا تُعرض كمنشآت عاملة قبل التحقق من الدليل الرسمي:"
-                              : "Historically mentioned records — not presented as confirmed operating facilities pending official verification:"}
-                          </span>
-                        </div>
-                        <div className="grid gap-4 md:grid-cols-2">
-                          {pendingFacilities.map((fac) => (
-                            <ServiceFacilityCard
-                              key={fac.id}
-                              facility={fac}
-                              locale={locale}
-                              accentTone={activeServiceSpec.accentTone}
-                            />
-                          ))}
-                        </div>
-                      </div>
-                    )}
-
-                    {/* Culinary Context inside Restaurants without fabricating restaurant names */}
-                    {activeServiceSpec.id === "restaurants" &&
-                      profile.traditionalCuisine.length > 0 && (
-                        <div className="rounded-2xl border border-[#E5B869]/25 bg-[#0B1713]/85 p-5">
-                          <h4 className="font-arabicDisplay text-base font-bold text-[#F5D9A6]">
-                            {locale === "ar"
-                              ? "أبرز الأطباق التراثية في المطبخ الجازاني"
-                              : "Signature Traditional Jazan Dishes"}
-                          </h4>
-                          <div className="mt-3 grid gap-2.5 sm:grid-cols-2">
-                            {profile.traditionalCuisine.map((dish) => (
-                              <div
-                                key={dish.en}
-                                className="rounded-xl border border-white/10 bg-black/30 px-3.5 py-2.5 text-xs text-[#F8F4EC]/85"
-                              >
-                                • {dish[locale]}
-                              </div>
-                            ))}
-                          </div>
-                        </div>
-                      )}
-                  </>
-                );
-              })()}
-            </div>
-          )}
-
-          {/* ========================================================================
-              LEVEL 3 — INDEPENDENT LANDMARK DETAIL PAGE VIEW
+              INDEPENDENT LANDMARK DETAIL PAGE VIEW (Remains inside the website)
              ======================================================================== */}
           {view.level === "landmark" && activeLandmark && (
             <div
@@ -1555,20 +1103,29 @@ export function GovernorateHubModal({
                                   : "No service facilities currently have verified exact coordinates to calculate and sort real distances around this landmark (we never display fabricated distances). Use the indicative nearby searches or browse governorate services below:"}
                               </p>
 
-                              {/* Scoped Nearby Quick Search Pills + Level 2 Jumps */}
+                              {/* Direct External Google Maps Quick Search Chips for Nearby Services */}
                               <div className="flex flex-wrap gap-2">
                                 {GOVERNORATE_SERVICE_CATEGORIES.map((srv) => {
                                   const SrvIcon = SERVICE_ICONS[srv.id];
                                   return (
-                                    <button
+                                    <a
                                       key={srv.id}
-                                      type="button"
-                                      onClick={() => openLevel2(srv.id)}
+                                      href={googleMapsSearch(
+                                        srv.mapsQueryAr,
+                                        governorateMapsLabelAr
+                                      )}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      data-nearby-service-link={srv.id}
                                       className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3 py-1.5 text-[11px] font-semibold text-[#F8F4EC]/90 transition hover:border-[#E5B869] hover:text-[#F5D9A6]"
                                     >
                                       <SrvIcon className="h-3.5 w-3.5 text-[#E5B869]" />
                                       <span>{srv.title[locale]}</span>
-                                    </button>
+                                      <ExternalLink
+                                        aria-hidden="true"
+                                        className="h-3 w-3 opacity-60"
+                                      />
+                                    </a>
                                   );
                                 })}
                               </div>
