@@ -8,6 +8,16 @@ export const metadata: Metadata = {
   title: "جازان | JAZAN — Interactive Tourism Experience",
   description:
     "Explore Jazan, Saudi Arabia — from the mist-veiled Khawlani coffee terraces of Fayfa & Al-Dayer and Tihama's jasmine plains to the Red Sea coast and Farasan Islands.",
+  robots: {
+    index: false,
+    follow: false,
+    nocache: true,
+    googleBot: {
+      index: false,
+      follow: false,
+      noimageindex: true,
+    },
+  },
 };
 
 export default function RootLayout({
