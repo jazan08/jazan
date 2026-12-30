@@ -3,6 +3,13 @@
 @tailwind utilities;
 
 :root {
+  /* JAZAN — Official Cinematic Typography Tokens */
+  --font-ibm-arabic: "IBM Plex Sans Arabic", sans-serif;
+  --font-readex: "Readex Pro", "IBM Plex Sans Arabic", sans-serif;
+  --font-amiri: "Amiri", serif;
+  --font-cormorant: "Cormorant Garamond", serif;
+  --font-space-mono: "Space Mono", monospace;
+
   /* JAZAN — Official Cinematic Design System Tokens */
   --jazan-gold: #e5b869;
   --jazan-gold-warm: #c89552;
